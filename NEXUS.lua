@@ -101,8 +101,11 @@ make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.f
 header=make("Frame",{Size=UDim2.new(1,0,0,46),BackgroundColor3=Color3.fromRGB(18,8,36),BorderSizePixel=0},main)
 round(header,16)
 make("Frame",{Position=UDim2.new(0,0,1,-10),Size=UDim2.new(1,0,0,10),BackgroundColor3=header.BackgroundColor3,BorderSizePixel=0},header)
-local logo=make("Frame",{Position=UDim2.fromOffset(10,5),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(83,22,166),BorderSizePixel=0},header);round(logo,12);outline(logo,Color3.fromRGB(196,116,255))
-make("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="NH",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBlack,TextSize=17},logo)
+local logo=make("Frame",{Position=UDim2.fromOffset(10,5),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(153,43,51),BorderSizePixel=0},header);round(logo,10);outline(logo,Color3.fromRGB(255,218,128))
+make("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="NH",TextColor3=Color3.fromRGB(255,232,174),Font=Enum.Font.GothamBlack,TextSize=15},logo)
+local headerHat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(21,9),Position=UDim2.new(0,0,0,-3),BackgroundColor3=Color3.fromRGB(190,35,48),Rotation=-22,BorderSizePixel=0,ZIndex=logo.ZIndex+2},logo);round(headerHat,4)
+make("Frame",{Size=UDim2.new(1,3,0,3),Position=UDim2.new(0,-2,1,-2),BackgroundColor3=Color3.fromRGB(255,248,232),BorderSizePixel=0,ZIndex=headerHat.ZIndex+1},headerHat)
+local headerPom=make("Frame",{Size=UDim2.fromOffset(5,5),Position=UDim2.new(1,-2,0,-2),BackgroundColor3=Color3.fromRGB(255,255,245),BorderSizePixel=0,ZIndex=headerHat.ZIndex+2},logo);round(headerPom,6)
 make("TextLabel",{Position=UDim2.fromOffset(54,0),Size=UDim2.new(1,-145,1,0),BackgroundTransparency=1,
  Text="NEXUS HUB  ✦  PURPLE WINTER",TextColor3=Color3.fromRGB(239,218,255),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
 make("TextLabel",{Position=UDim2.new(1,-115,0,0),Size=UDim2.fromOffset(72,46),BackgroundTransparency=1,Text="● v2.0",TextColor3=Color3.fromRGB(120,255,164),Font=Enum.Font.GothamBold,TextSize=11},header)
