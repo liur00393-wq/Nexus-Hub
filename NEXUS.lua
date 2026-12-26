@@ -66,9 +66,9 @@ local keys={"Home","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","M
 local function tr(k) return translations[language][k] or k end
 local function makePalette(n)
  local hue=(0.76+((n-1)*0.013))%1
- return {accent=Color3.fromHSV(hue,0.82,1),gold=Color3.fromRGB(255,211,125),
-  red=Color3.fromRGB(153,43,51),green=Color3.fromRGB(31,91,66),
-  bg=Color3.fromRGB(9,5,20),panel=Color3.fromRGB(20,10,38),card=Color3.fromRGB(31,16,55)}
+ return {accent=Color3.fromHSV(hue,0.82,1),gold=Color3.fromRGB(224,205,255),
+  red=Color3.fromRGB(107,48,171),green=Color3.fromRGB(74,54,132),
+  bg=Color3.fromRGB(9,5,24),panel=Color3.fromRGB(20,10,42),card=Color3.fromRGB(31,16,60)}
 end
 local function applyTheme()
  palette=makePalette(themeIndex)
@@ -103,15 +103,15 @@ make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.f
 header=make("Frame",{Size=UDim2.new(1,0,0,46),BackgroundColor3=Color3.fromRGB(18,8,36),BorderSizePixel=0},main)
 round(header,16)
 make("Frame",{Position=UDim2.new(0,0,1,-10),Size=UDim2.new(1,0,0,10),BackgroundColor3=header.BackgroundColor3,BorderSizePixel=0},header)
-local logo=make("Frame",{Position=UDim2.fromOffset(10,5),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(153,43,51),BorderSizePixel=0},header);round(logo,10);outline(logo,Color3.fromRGB(255,218,128))
+local logo=make("Frame",{Position=UDim2.fromOffset(10,5),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(91,35,158),BorderSizePixel=0},header);round(logo,10);outline(logo,Color3.fromRGB(222,198,255))
 make("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="NH",TextColor3=Color3.fromRGB(255,232,174),Font=Enum.Font.GothamBlack,TextSize=15},logo)
-local headerHat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(21,9),Position=UDim2.new(0,0,0,-3),BackgroundColor3=Color3.fromRGB(190,35,48),Rotation=-22,BorderSizePixel=0,ZIndex=logo.ZIndex+2},logo);round(headerHat,4)
-make("Frame",{Size=UDim2.new(1,3,0,3),Position=UDim2.new(0,-2,1,-2),BackgroundColor3=Color3.fromRGB(255,248,232),BorderSizePixel=0,ZIndex=headerHat.ZIndex+1},headerHat)
+local headerHat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(21,9),Position=UDim2.new(0,0,0,-3),BackgroundColor3=Color3.fromRGB(104,48,177),Rotation=-22,BorderSizePixel=0,ZIndex=logo.ZIndex+2},logo);round(headerHat,4)
+make("Frame",{Size=UDim2.new(1,3,0,3),Position=UDim2.new(0,-2,1,-2),BackgroundColor3=Color3.fromRGB(241,232,255),BorderSizePixel=0,ZIndex=headerHat.ZIndex+1},headerHat)
 local headerPom=make("Frame",{Size=UDim2.fromOffset(5,5),Position=UDim2.new(1,-2,0,-2),BackgroundColor3=Color3.fromRGB(255,255,245),BorderSizePixel=0,ZIndex=headerHat.ZIndex+2},logo);round(headerPom,6)
 make("TextLabel",{Position=UDim2.fromOffset(54,0),Size=UDim2.new(1,-145,1,0),BackgroundTransparency=1,
  Text="NEXUS HUB  ❄  WINTER EDITION",TextColor3=Color3.fromRGB(255,226,166),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
 make("Frame",{Position=UDim2.new(0,0,1,-3),Size=UDim2.new(1,0,0,3),BackgroundColor3=Color3.fromRGB(31,91,66),BorderSizePixel=0,ZIndex=header.ZIndex+1},header)
-make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=Color3.fromRGB(255,211,125),BorderSizePixel=0,ZIndex=header.ZIndex+2},header)
+make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=Color3.fromRGB(224,205,255),BorderSizePixel=0,ZIndex=header.ZIndex+2},header)
 make("TextLabel",{Position=UDim2.new(1,-180,0,0),Size=UDim2.fromOffset(48,46),BackgroundTransparency=1,Text="❄",TextColor3=Color3.fromRGB(255,255,255),Font=Enum.Font.GothamBlack,TextSize=22},header)
 make("TextLabel",{Position=UDim2.new(1,-115,0,0),Size=UDim2.fromOffset(72,46),BackgroundTransparency=1,Text="● v2.0",TextColor3=Color3.fromRGB(120,255,164),Font=Enum.Font.GothamBold,TextSize=11},header)
 local close=button(header,"×",UDim2.new(1,-35,0,6),UDim2.fromOffset(27,27))
@@ -135,10 +135,10 @@ make("UIPadding",{PaddingBottom=UDim.new(0,5)},body)
 launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(58,58))
 launcher.TextSize=17
 launcher.Font=Enum.Font.GothamBlack
-launcher.BackgroundColor3=Color3.fromRGB(153,43,51)
-launcher.TextColor3=Color3.fromRGB(255,238,205)
-outline(launcher,Color3.fromRGB(255,218,128))
-make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(177,48,57),Color3.fromRGB(104,24,39)),Rotation=90},launcher)
+launcher.BackgroundColor3=Color3.fromRGB(91,35,158)
+launcher.TextColor3=Color3.fromRGB(255,245,255)
+outline(launcher,Color3.fromRGB(222,198,255))
+make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(139,68,218),Color3.fromRGB(54,24,105)),Rotation=90},launcher)
 -- Small festive Santa hat accent attached to the launcher icon.
 local hat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(25,12),Position=UDim2.new(0,1,0,-5),
  BackgroundColor3=Color3.fromRGB(190,35,48),Rotation=-22,BorderSizePixel=0,ZIndex=launcher.ZIndex+2},launcher)
@@ -362,7 +362,14 @@ renderPage=function(key)
     b.MouseButton1Click:Connect(function() states["manual:"..goal..":"..item]=not done;renderPage("Quest") end)
    end
   end
-  addLabel("Сканер читает только локально доступные Player/Data, leaderstats, Backpack и Character. Он не вызывает игровые RemoteEvents и не обходит защиту.")
+  addLabel("DATA SCOUT • 3 локальных агента проверки:")
+  addLabel("Stats Scout — ищет Beli, Fragments и числовые показатели в Player/Data и leaderstats.")
+  addLabel("Mastery Scout — проверяет Level/Mastery у найденных стилей в Data, Backpack и Character.")
+  addLabel("Inventory Scout — ищет материалы в доступном инвентаре и учитывает Count/Amount/Quantity, если игра их реплицирует.")
+  local refresh=button(body,"⟳  ПОВТОРИТЬ СКАНИРОВАНИЕ",UDim2.new(),UDim2.new(1,-5,0,32))
+  refresh.MouseButton1Click:Connect(function() renderPage("Quest") end)
+  addLabel("Агенты только читают данные, доступные клиенту. Если значение не реплицируется или имеет другое имя, будет показано «нет данных», а не выдуманное число.")
+  addLabel("Сканер не выполняет игровые действия, не вызывает RemoteEvents и не обходит античит.")
  elseif key=="Home" then
   subtitleLabel.Text="Purple Winter • быстрый запуск разделов"
   addLabel("NEXUS HUB  |  Smart Mode: ON 🔒")
