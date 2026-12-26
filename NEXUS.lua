@@ -140,6 +140,69 @@ local function addLabel(txt)
  Text=txt,TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true},body)
  round(l,7)
 end
+local monitorLabel
+local monitorMessage = "Мониторы выключены."
+local lastSeen = {}
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local fpsValue, frameCount, fpsElapsed = 0, 0, 0
+local fpsConnection
+local function notify(msg)
+ pcall(function() StarterGui:SetCore("SendNotification",{Title="NEXUS HUB",Text=msg,Duration=5}) end)
+end
+local function scanWorld()
+ local found={leviathan={},seaBeast={},fruit={},boss={},island={}}
+ for _,obj in ipairs(workspace:GetDescendants()) do
+  local n=string.lower(obj.Name or "")
+  if string.find(n,"leviathan",1,true) then table.insert(found.leviathan,obj.Name)
+  elseif string.find(n,"sea beast",1,true) or string.find(n,"seabeast",1,true) then table.insert(found.seaBeast,obj.Name) end
+  if string.find(n,"fruit",1,true) or string.find(n,"devil",1,true) then table.insert(found.fruit,obj.Name) end
+  if string.find(n,"boss",1,true) then table.insert(found.boss,obj.Name) end
+  if obj:IsA("Model") and (string.find(n,"island",1,true) or string.find(n,"tiki",1,true) or string.find(n,"castle",1,true)) then table.insert(found.island,obj.Name) end
+ end
+ return found
+end
+local function monitorSummary()
+ local lines={}
+ local char=player.Character
+ local root=char and char:FindFirstChild("HumanoidRootPart")
+ local hum=char and char:FindFirstChildOfClass("Humanoid")
+ if states["Отображение координат"] and root then
+  local p=root.Position
+  table.insert(lines,string.format("Координаты: X %.0f | Y %.0f | Z %.0f",p.X,p.Y,p.Z))
+ end
+ if states["Информация о персонаже"] then
+  table.insert(lines,"Персонаж: "..(hum and ("HP "..math.floor(hum.Health).."/"..math.floor(hum.MaxHealth)) or "не найден"))
+ end
+ if states["Отображение FPS"] then table.insert(lines,"FPS: "..tostring(fpsValue)) end
+ if states["Поиск морских событий"] or states["Оповещения о событиях"] or states["Трекер морских боссов"] or states["Трекер островов"] or states["Трекер фруктов"] or states["Оповещения о фруктах"] then
+  local f=scanWorld()
+  if states["Поиск морских событий"] or states["Оповещения о событиях"] then
+   table.insert(lines,"Leviathan: "..#f.leviathan.." | Sea Beast: "..#f.seaBeast)
+   local key=table.concat(f.leviathan,"|")..table.concat(f.seaBeast,"|")
+   if states["Оповещения о событиях"] and key~="" and key~=lastSeen.sea then notify("Обнаружен объект морского события");lastSeen.sea=key end
+  end
+  if states["Трекер морских боссов"] then table.insert(lines,"Морские боссы: "..#f.seaBeast) end
+  if states["Трекер островов"] then table.insert(lines,"Объекты-острова: "..#f.island) end
+  if states["Трекер фруктов"] or states["Оповещения о фруктах"] then
+   table.insert(lines,"Объекты фруктов: "..#f.fruit)
+   local key=table.concat(f.fruit,"|")
+   if states["Оповещения о фруктах"] and key~="" and key~=lastSeen.fruit then notify("Возможно, найден фрукт");lastSeen.fruit=key end
+  end
+ end
+ monitorMessage=#lines>0 and table.concat(lines,"\n") or "Включи монитор в разделе, чтобы увидеть данные."
+ if monitorLabel and monitorLabel.Parent then monitorLabel.Text=monitorMessage end
+end
+RunService.RenderStepped:Connect(function(dt)
+ frameCount=frameCount+1;fpsElapsed=fpsElapsed+dt
+ if fpsElapsed>=1 then fpsValue=math.floor(frameCount/fpsElapsed);frameCount=0;fpsElapsed=0 end
+end)
+task.spawn(function()
+ while gui.Parent do
+  monitorSummary()
+  task.wait(2)
+ end
+end)
 local function addToggle(name)
  local row=make("Frame",{Size=UDim2.new(1,-5,0,32),BackgroundColor3=palette.card,BackgroundTransparency=.10},body)
  round(row,7)
@@ -152,6 +215,10 @@ local function addToggle(name)
   states[name]=not (states[name] or false)
   local v=states[name];t.Text=v and "ON" or "OFF"
   t.BackgroundColor3=v and Color3.fromRGB(39,126,78) or Color3.fromRGB(78,75,78)
+  if v and (name=="Поиск морских событий" or name=="Оповещения о событиях" or name=="Трекер морских боссов" or name=="Трекер островов" or name=="Трекер фруктов" or name=="Оповещения о фруктах" or name=="Отображение координат" or name=="Информация о персонаже" or name=="Отображение FPS") then
+   notify("Монитор включён: "..name)
+  end
+  monitorSummary()
  end)
 end
 local function addSettingButtons(label,a,b,fa,fb)
@@ -200,7 +267,12 @@ renderPage=function(key)
  else
   subtitleLabel.Text=tr("placeholder")
   for _,feature in ipairs(pageData[key] or {}) do addToggle(feature) end
-  addLabel(tr("placeholder"))
+  monitorLabel=make("TextLabel",{Size=UDim2.new(1,-5,0,86),BackgroundColor3=palette.panel,BackgroundTransparency=.05,
+   Text=monitorMessage,TextColor3=Color3.fromRGB(255,235,190),Font=Enum.Font.Gotham,TextSize=10,TextWrapped=true,
+   TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(monitorLabel,8)
+  addLabel("Рабочие локальные мониторы: координаты, HP, FPS и поиск объектов по названиям в Workspace. Поиск эвристический, не гарантирует обнаружение событий.")
+  addLabel("Остальные переключатели пока являются элементами интерфейса и не запускают автоматический фарм/бой/телепортацию.")
  end
 end
 
@@ -233,4 +305,4 @@ draggable(launcher,launcher)
 applyTheme()
 applyAlpha()
 renderPage("Home")
-print("[NEXUS HUB] Winter UI loaded. Feature switches are UI placeholders.")
+print("[NEXUS HUB] Winter UI loaded. Local monitors enabled; gameplay automation remains unimplemented.")
