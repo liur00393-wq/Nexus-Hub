@@ -103,15 +103,18 @@ make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.f
 header=make("Frame",{Size=UDim2.new(1,0,0,46),BackgroundColor3=Color3.fromRGB(18,8,36),BorderSizePixel=0},main)
 round(header,16)
 make("Frame",{Position=UDim2.new(0,0,1,-10),Size=UDim2.new(1,0,0,10),BackgroundColor3=header.BackgroundColor3,BorderSizePixel=0},header)
-local logo=make("Frame",{Position=UDim2.fromOffset(10,5),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(91,35,158),BorderSizePixel=0},header);round(logo,10);outline(logo,Color3.fromRGB(222,198,255))
-make("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="NH",TextColor3=Color3.fromRGB(255,232,174),Font=Enum.Font.GothamBlack,TextSize=15},logo)
-local headerHat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(21,9),Position=UDim2.new(0,0,0,-3),BackgroundColor3=Color3.fromRGB(104,48,177),Rotation=-22,BorderSizePixel=0,ZIndex=logo.ZIndex+2},logo);round(headerHat,4)
-make("Frame",{Size=UDim2.new(1,3,0,3),Position=UDim2.new(0,-2,1,-2),BackgroundColor3=Color3.fromRGB(241,232,255),BorderSizePixel=0,ZIndex=headerHat.ZIndex+1},headerHat)
-local headerPom=make("Frame",{Size=UDim2.fromOffset(5,5),Position=UDim2.new(1,-2,0,-2),BackgroundColor3=Color3.fromRGB(255,255,245),BorderSizePixel=0,ZIndex=headerHat.ZIndex+2},logo);round(headerPom,6)
+local logo=make("Frame",{Position=UDim2.fromOffset(8,3),Size=UDim2.fromOffset(42,40),BackgroundColor3=Color3.fromRGB(119,24,49),BorderSizePixel=0,ZIndex=5},header);round(logo,10)
+outline(logo,Color3.fromRGB(194,111,255))
+make("UIStroke",{Color=Color3.fromRGB(145,48,255),Thickness=4,Transparency=.48},logo)
+make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(177,38,64),Color3.fromRGB(83,18,42)),Rotation=90},logo)
+make("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="NH",TextColor3=Color3.fromRGB(255,225,129),Font=Enum.Font.GothamBlack,TextSize=17,TextStrokeColor3=Color3.fromRGB(105,43,9),TextStrokeTransparency=.25,ZIndex=6},logo)
+local headerHat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(24,11),Position=UDim2.new(0,-1,0,-6),BackgroundColor3=Color3.fromRGB(194,28,48),Rotation=-22,BorderSizePixel=0,ZIndex=8},logo);round(headerHat,5)
+make("Frame",{Size=UDim2.new(1,4,0,4),Position=UDim2.new(0,-2,1,-3),BackgroundColor3=Color3.fromRGB(255,247,239),BorderSizePixel=0,ZIndex=9},headerHat)
+local headerPom=make("Frame",{Size=UDim2.fromOffset(7,7),Position=UDim2.new(1,-2,0,-3),BackgroundColor3=Color3.fromRGB(255,255,255),BorderSizePixel=0,ZIndex=10},logo);round(headerPom,8)
 make("TextLabel",{Position=UDim2.fromOffset(54,0),Size=UDim2.new(1,-145,1,0),BackgroundTransparency=1,
- Text="NEXUS HUB  ❄  WINTER EDITION",TextColor3=Color3.fromRGB(255,226,166),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
-make("Frame",{Position=UDim2.new(0,0,1,-3),Size=UDim2.new(1,0,0,3),BackgroundColor3=Color3.fromRGB(31,91,66),BorderSizePixel=0,ZIndex=header.ZIndex+1},header)
-make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=Color3.fromRGB(224,205,255),BorderSizePixel=0,ZIndex=header.ZIndex+2},header)
+ Text="NEXUS HUB  ❄  WINTER EDITION",TextColor3=Color3.fromRGB(238,220,255),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
+make("Frame",{Position=UDim2.new(0,0,1,-4),Size=UDim2.new(1,0,0,4),BackgroundColor3=Color3.fromRGB(125,52,215),BorderSizePixel=0,ZIndex=header.ZIndex+1},header)
+make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=Color3.fromRGB(235,218,255),BorderSizePixel=0,ZIndex=header.ZIndex+2},header)
 make("TextLabel",{Position=UDim2.new(1,-180,0,0),Size=UDim2.fromOffset(48,46),BackgroundTransparency=1,Text="❄",TextColor3=Color3.fromRGB(255,255,255),Font=Enum.Font.GothamBlack,TextSize=22},header)
 make("TextLabel",{Position=UDim2.new(1,-115,0,0),Size=UDim2.fromOffset(72,46),BackgroundTransparency=1,Text="● v2.0",TextColor3=Color3.fromRGB(120,255,164),Font=Enum.Font.GothamBold,TextSize=11},header)
 local close=button(header,"×",UDim2.new(1,-35,0,6),UDim2.fromOffset(27,27))
@@ -132,22 +135,26 @@ body=make("ScrollingFrame",{Position=UDim2.fromOffset(128,108),Size=UDim2.new(1,
 make("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},body)
 make("UIPadding",{PaddingBottom=UDim.new(0,5)},body)
 
-launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(58,58))
-launcher.TextSize=17
+launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(72,72))
+launcher.TextSize=23
 launcher.Font=Enum.Font.GothamBlack
-launcher.BackgroundColor3=Color3.fromRGB(91,35,158)
-launcher.TextColor3=Color3.fromRGB(255,245,255)
-outline(launcher,Color3.fromRGB(222,198,255))
-make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(139,68,218),Color3.fromRGB(54,24,105)),Rotation=90},launcher)
--- Small festive Santa hat accent attached to the launcher icon.
-local hat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(25,12),Position=UDim2.new(0,1,0,-5),
- BackgroundColor3=Color3.fromRGB(190,35,48),Rotation=-22,BorderSizePixel=0,ZIndex=launcher.ZIndex+2},launcher)
-round(hat,5)
-make("Frame",{Size=UDim2.new(1,3,0,4),Position=UDim2.new(0,-2,1,-3),BackgroundColor3=Color3.fromRGB(255,248,232),
+launcher.TextColor3=Color3.fromRGB(255,225,129)
+launcher.TextStrokeColor3=Color3.fromRGB(105,43,9)
+launcher.TextStrokeTransparency=.2
+launcher.BackgroundColor3=Color3.fromRGB(119,24,49)
+outline(launcher,Color3.fromRGB(205,145,255))
+make("UIStroke",{Color=Color3.fromRGB(143,52,255),Thickness=5,Transparency=.32},launcher)
+make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(180,35,61),Color3.fromRGB(76,15,39)),Rotation=90},launcher)
+-- Santa cap and white fur trim matching the generated winter badge.
+local hat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(30,14),Position=UDim2.new(0,2,0,-8),
+ BackgroundColor3=Color3.fromRGB(205,24,47),Rotation=-22,BorderSizePixel=0,ZIndex=launcher.ZIndex+4},launcher)
+round(hat,6)
+make("Frame",{Size=UDim2.new(1,5,0,5),Position=UDim2.new(0,-2,1,-4),BackgroundColor3=Color3.fromRGB(255,247,239),
  BorderSizePixel=0,ZIndex=hat.ZIndex+1},hat)
-local pom=make("Frame",{Size=UDim2.fromOffset(7,7),Position=UDim2.new(1,-2,0,-3),BackgroundColor3=Color3.fromRGB(255,255,245),
+local pom=make("Frame",{Size=UDim2.fromOffset(8,8),Position=UDim2.new(1,-1,0,-4),BackgroundColor3=Color3.fromRGB(255,255,255),
  BorderSizePixel=0,ZIndex=hat.ZIndex+2},launcher)
-round(pom,8)
+round(pom,9)
+make("TextLabel",{Position=UDim2.new(0,0,1,-17),Size=UDim2.new(1,0,0,12),BackgroundTransparency=1,Text="✦",TextColor3=Color3.fromRGB(235,218,255),Font=Enum.Font.GothamBlack,TextSize=11,ZIndex=launcher.ZIndex+3},launcher)
 launcher.Visible=false
 launcher.MouseButton1Click:Connect(function() main.Visible=true;launcher.Visible=false end)
 
