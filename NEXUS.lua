@@ -66,7 +66,9 @@ local keys={"Home","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","M
 local function tr(k) return translations[language][k] or k end
 local function makePalette(n)
  local hue=(0.76+((n-1)*0.013))%1
- return {accent=Color3.fromHSV(hue,0.82,1),bg=Color3.fromRGB(9,5,20),panel=Color3.fromRGB(20,10,38),card=Color3.fromRGB(31,16,55)}
+ return {accent=Color3.fromHSV(hue,0.82,1),gold=Color3.fromRGB(255,211,125),
+  red=Color3.fromRGB(153,43,51),green=Color3.fromRGB(31,91,66),
+  bg=Color3.fromRGB(9,5,20),panel=Color3.fromRGB(20,10,38),card=Color3.fromRGB(31,16,55)}
 end
 local function applyTheme()
  palette=makePalette(themeIndex)
@@ -107,7 +109,10 @@ local headerHat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(21,9),Positi
 make("Frame",{Size=UDim2.new(1,3,0,3),Position=UDim2.new(0,-2,1,-2),BackgroundColor3=Color3.fromRGB(255,248,232),BorderSizePixel=0,ZIndex=headerHat.ZIndex+1},headerHat)
 local headerPom=make("Frame",{Size=UDim2.fromOffset(5,5),Position=UDim2.new(1,-2,0,-2),BackgroundColor3=Color3.fromRGB(255,255,245),BorderSizePixel=0,ZIndex=headerHat.ZIndex+2},logo);round(headerPom,6)
 make("TextLabel",{Position=UDim2.fromOffset(54,0),Size=UDim2.new(1,-145,1,0),BackgroundTransparency=1,
- Text="NEXUS HUB  ✦  PURPLE WINTER",TextColor3=Color3.fromRGB(239,218,255),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
+ Text="NEXUS HUB  ❄  WINTER EDITION",TextColor3=Color3.fromRGB(255,226,166),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
+make("Frame",{Position=UDim2.new(0,0,1,-3),Size=UDim2.new(1,0,0,3),BackgroundColor3=Color3.fromRGB(31,91,66),BorderSizePixel=0,ZIndex=header.ZIndex+1},header)
+make("Frame",{Position=UDim2.new(0,0,1,-1),Size=UDim2.new(1,0,0,1),BackgroundColor3=Color3.fromRGB(255,211,125),BorderSizePixel=0,ZIndex=header.ZIndex+2},header)
+make("TextLabel",{Position=UDim2.new(1,-180,0,0),Size=UDim2.fromOffset(48,46),BackgroundTransparency=1,Text="❄",TextColor3=Color3.fromRGB(255,255,255),Font=Enum.Font.GothamBlack,TextSize=22},header)
 make("TextLabel",{Position=UDim2.new(1,-115,0,0),Size=UDim2.fromOffset(72,46),BackgroundTransparency=1,Text="● v2.0",TextColor3=Color3.fromRGB(120,255,164),Font=Enum.Font.GothamBold,TextSize=11},header)
 local close=button(header,"×",UDim2.new(1,-35,0,6),UDim2.fromOffset(27,27))
 close.BackgroundColor3=Color3.fromRGB(139,42,49)
@@ -133,6 +138,7 @@ launcher.Font=Enum.Font.GothamBlack
 launcher.BackgroundColor3=Color3.fromRGB(153,43,51)
 launcher.TextColor3=Color3.fromRGB(255,238,205)
 outline(launcher,Color3.fromRGB(255,218,128))
+make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(177,48,57),Color3.fromRGB(104,24,39)),Rotation=90},launcher)
 -- Small festive Santa hat accent attached to the launcher icon.
 local hat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(25,12),Position=UDim2.new(0,1,0,-5),
  BackgroundColor3=Color3.fromRGB(190,35,48),Rotation=-22,BorderSizePixel=0,ZIndex=launcher.ZIndex+2},launcher)
@@ -147,8 +153,9 @@ launcher.MouseButton1Click:Connect(function() main.Visible=true;launcher.Visible
 
 local function addLabel(txt)
  local l=make("TextLabel",{Size=UDim2.new(1,-5,0,34),BackgroundColor3=palette.card,BackgroundTransparency=.12,
- Text=txt,TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true},body)
+ Text=txt,TextColor3=Color3.fromRGB(255,239,211),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true},body)
  round(l,7)
+ outline(l,Color3.fromRGB(112,76,112))
 end
 local monitorLabel
 local monitorMessage = "Мониторы выключены."
@@ -391,7 +398,7 @@ renderPage=function(key)
  end
 end
 
-local tabNames={Home="⌂  Главная",Farm="⚔  Фарм",Combat="✦  Бой",Sea="♜  Море",Teleport="⌖  Телепорт",Stats="▥  Статы",Fruits="◆  Фрукты",Player="♙  Игрок",Misc="⚡  Разное",Quest="▤  Квесты",Settings="⚙  Настройки"}
+local tabNames={Home="❄  Главная",Farm="⚔  Фарм",Combat="✦  Бой",Sea="♜  Море",Teleport="⌖  Телепорт",Stats="▥  Статы",Fruits="◆  Фрукты",Player="♙  Игрок",Misc="⚡  Разное",Quest="🎁  Квесты",Settings="⚙  Настройки"}
 for i,key in ipairs(keys) do
  local b=button(tabsBar,tabNames[key] or tr(key),UDim2.fromOffset(0,0),UDim2.new(1,0,0,31))
  b.LayoutOrder=i;b.TextSize=10;b.BackgroundColor3=Color3.fromRGB(39,18,69);tabButtons[key]=b
@@ -446,4 +453,4 @@ applyMenuMode()
 applyTheme()
 applyAlpha()
 renderPage("Home")
-print("[NEXUS HUB] Winter UI loaded. Local monitors enabled; gameplay automation remains unimplemented.")
+print("[NEXUS HUB] Winter Edition loaded. Matching NH Santa icon, festive red/gold/green trim, purple menu. Gameplay automation remains unimplemented.")
