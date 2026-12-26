@@ -52,14 +52,14 @@ local pageData={
  ["Разное"]={"Переподключение (кнопка UI)","Смена сервера (кнопка UI)","Режим экономии FPS","Отображение FPS","Сброс интерфейса"}
 }
 local translations={
- RU={Home="Главная",Farm="Фарм",Combat="Бой",Sea="Море",Teleport="Телепорт",Stats="Статы",Fruits="Фрукты",Player="Игрок",Misc="Разное",Settings="Настройки",
+ RU={Home="Главная",Farm="Фарм",Combat="Бой",Sea="Море",Teleport="Телепорт",Stats="Статы",Fruits="Фрукты",Player="Игрок",Misc="Разное",Settings="Настройки",Quest="Квесты",
   welcome="Зимний выпуск NEXUS HUB",subtitle="Компактное меню • новогоднее оформление",placeholder="Переключатель интерфейса. Игровое действие пока не подключено.",
   lang="Язык",themes="Темы оформления",trans="Прозрачность",size="Размер меню",hint="Скрыть меню — нажми на снежинку."},
- EN={Home="Home",Farm="Farm",Combat="Combat",Sea="Sea",Teleport="Teleport",Stats="Stats",Fruits="Fruits",Player="Player",Misc="Misc",Settings="Settings",
+ EN={Home="Home",Farm="Farm",Combat="Combat",Sea="Sea",Teleport="Teleport",Stats="Stats",Fruits="Fruits",Player="Player",Misc="Misc",Settings="Settings",Quest="Quests",
   welcome="NEXUS HUB Winter Edition",subtitle="Compact menu • New Year style",placeholder="UI switch only. Gameplay action is not connected.",
   lang="Language",themes="Themes",trans="Transparency",size="Menu size",hint="Hide the menu — tap the snowflake."}
 }
-local keys={"Home","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","Misc","Settings"}
+local keys={"Home","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","Misc","Quest","Settings"}
 local function tr(k) return translations[language][k] or k end
 local function makePalette(n)
  local hue=((n-1)*0.61803398875)%1
@@ -258,6 +258,87 @@ renderPage=function(key)
    function() scale=math.clamp(scale-.1,.65,1.25);applyScale();renderPage("Settings") end,
    function() scale=math.clamp(scale+.1,.65,1.25);applyScale();renderPage("Settings") end)
   addLabel("The menu and pages are clipped and scroll inside the window.")
+ elseif key=="Quest" then
+  subtitleLabel.Text="Smart Progress • сканер доступных данных"
+  addLabel("SMART MODE анализирует требования выбранной цели и показывает следующий недостающий шаг. Он не выполняет фарм автоматически.")
+  local sr=make("Frame",{Size=UDim2.new(1,-5,0,34),BackgroundColor3=palette.card},body);round(sr,7)
+  make("TextLabel",{Position=UDim2.fromOffset(9,0),Size=UDim2.new(1,-90,1,0),BackgroundTransparency=1,Text="Smart Mode",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.GothamBold,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left},sr)
+  local sb=button(sr,states["Smart Mode"] and "ON" or "OFF",UDim2.new(1,-65,0,5),UDim2.fromOffset(55,24))
+  sb.BackgroundColor3=states["Smart Mode"] and Color3.fromRGB(39,126,78) or Color3.fromRGB(78,75,78)
+  sb.MouseButton1Click:Connect(function() states["Smart Mode"]=not states["Smart Mode"];sb.Text=states["Smart Mode"] and "ON" or "OFF";sb.BackgroundColor3=states["Smart Mode"] and Color3.fromRGB(39,126,78) or Color3.fromRGB(78,75,78) end)
+  local targets={"Godhuman","Tushita","Yama","Instinct (Воля)","Race V2 / V3"}
+  addLabel("Выбери цель. Для Godhuman доступен сканер; остальные цели используют ручной трекер.")
+  for _,goalName in ipairs(targets) do
+   local b=button(body,(states["Quest Target"]==goalName and "✓  " or "   ")..goalName,UDim2.new(),UDim2.new(1,-5,0,30))
+   b.MouseButton1Click:Connect(function() states["Quest Target"]=goalName;renderPage("Quest") end)
+  end
+  local function findNumeric(names)
+   local roots={player:FindFirstChild("Data"),player:FindFirstChild("leaderstats"),player}
+   for _,root in ipairs(roots) do if root then
+    for _,obj in ipairs(root:GetDescendants()) do
+     for _,alias in ipairs(names) do
+      if string.lower(obj.Name)==string.lower(alias) and (obj:IsA("IntValue") or obj:IsA("NumberValue")) then return obj.Value end
+     end
+    end
+   end end
+   return nil
+  end
+  local function countItem(aliases)
+   local total=0;local roots={player:FindFirstChild("Data"),player:FindFirstChild("Backpack"),player.Character}
+   for _,root in ipairs(roots) do if root then for _,obj in ipairs(root:GetDescendants()) do
+    for _,alias in ipairs(aliases) do if string.lower(obj.Name)==string.lower(alias) then
+     local amount=1;local v=obj:FindFirstChild("Count") or obj:FindFirstChild("Amount") or obj:FindFirstChild("Quantity")
+     if v and (v:IsA("IntValue") or v:IsA("NumberValue")) then amount=v.Value end
+     total=total+amount;break
+    end end
+   end end end
+   return total
+  end
+  local function masteryOf(style)
+   local roots={player:FindFirstChild("Data"),player:FindFirstChild("Backpack"),player.Character}
+   for _,root in ipairs(roots) do if root then for _,obj in ipairs(root:GetDescendants()) do
+    if string.lower(obj.Name)==string.lower(style) then
+     local v=obj:FindFirstChild("Level") or obj:FindFirstChild("Mastery")
+     if v and (v:IsA("IntValue") or v:IsA("NumberValue")) then return v.Value end
+    end
+   end end end
+   return nil
+  end
+  local goal=states["Quest Target"] or "Godhuman"
+  addLabel("Цель: "..goal)
+  if goal=="Godhuman" then
+   local requirements={{"Superhuman",400,"mastery"},{"Death Step",400,"mastery"},{"Electric Claw",400,"mastery"},{"Sharkman Karate",400,"mastery"},{"Dragon Talon",400,"mastery"},{"Beli",5000000,"money"},{"Fragments",5000,"fragments"},{"Fish Tail",20,"item"},{"Magma Ore",20,"item"},{"Dragon Scale",10,"item"},{"Mystic Droplet",10,"item"}}
+   local missing={};local complete=0
+   for _,req in ipairs(requirements) do
+    local have
+    if req[3]=="mastery" then have=masteryOf(req[1])
+    elseif req[3]=="money" then have=findNumeric({"Beli","Money"})
+    elseif req[3]=="fragments" then have=findNumeric({"Fragments"})
+    else have=countItem({req[1],req[1]:gsub(" ","")}) end
+    local known=have~=nil;local ok=known and have>=req[2]
+    if ok then complete=complete+1 else table.insert(missing,req[1]..": "..(known and tostring(have) or "нет данных").." / "..req[2]) end
+    addLabel((ok and "✓ " or (known and "• " or "? "))..req[1].."  "..(known and tostring(have) or "нет данных").." / "..req[2])
+   end
+   addLabel("Подтверждено: "..complete.." / "..#requirements.." требований.")
+   if states["Smart Mode"] then addLabel("SMART NEXT: "..(missing[1] or "Требования подтверждены. Проверь покупку у Ancient Monk.")) else addLabel("Включи Smart Mode, чтобы выделять следующий недостающий пункт.") end
+   addLabel("Если значение не найдено, игра может не раскрывать его в локальных объектах или использовать другое имя. Это не означает нулевое количество.")
+  else
+   addLabel("Для этой цели пока доступен ручной трекер; отметки не подтверждают серверный прогресс.")
+   local checklists={
+    ["Tushita"]={"Доступ к Третьему морю","Проверить требования и этапы задания","Получить Tushita"},
+    ["Yama"]={"Выполнить требуемые охоты/задания","Проверить условия получения","Получить Yama"},
+    ["Instinct (Воля)"]={"Открыть Instinct","Прокачать уклонения","Проверить доступные улучшения"},
+    ["Race V2 / V3"]={"Проверить расу и требования","Собрать необходимые предметы","Выполнить испытание"}
+   }
+   for _,item in ipairs(checklists[goal] or {}) do
+    local row=make("Frame",{Size=UDim2.new(1,-5,0,32),BackgroundColor3=palette.card},body);round(row,7)
+    local done=states["manual:"..goal..":"..item] or false
+    local b=button(row,done and "✓" or "○",UDim2.fromOffset(5,4),UDim2.fromOffset(28,24))
+    make("TextLabel",{Position=UDim2.fromOffset(40,0),Size=UDim2.new(1,-45,1,0),BackgroundTransparency=1,Text=item,TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=10,TextXAlignment=Enum.TextXAlignment.Left},row)
+    b.MouseButton1Click:Connect(function() states["manual:"..goal..":"..item]=not done;renderPage("Quest") end)
+   end
+  end
+  addLabel("Сканер читает только локально доступные Player/Data, leaderstats, Backpack и Character. Он не вызывает игровые RemoteEvents и не обходит защиту.")
  elseif key=="Home" then
   subtitleLabel.Text=tr("subtitle")
   addLabel(tr("welcome"))
