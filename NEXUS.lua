@@ -37,19 +37,19 @@ local function button(parent,txt,pos,size)
 end
 
 local alpha,scale,themeIndex,language=0.28,1,1,"RU"
-local states={}
+local states={["Smart Mode"]=true,["Selected Item"]="Меч"}
 local palette={}
 local main,header,tabsBar,body,titleLabel,subtitleLabel,launcher
 local currentPage="Главная"
 local pageData={
- ["Фарм"]={"Авто фарм","Авто квест","Фарм уровня","Фарм мастерства","Сбор сундуков","Авто сбор ресурсов"},
- ["Бой"]={"Авто навыки","Помощник прицеливания","Быстрая атака","Уведомления о боссах","Отслеживание комбо"},
- ["Море"]={"Поиск морских событий","Оповещения о событиях","Трекер морских боссов","Трекер островов"},
- ["Телепорт"]={"Острова (быстрый доступ)","NPC (быстрый доступ)","Боссы (быстрый доступ)","Сохранённые точки"},
- ["Статы"]={"Авто распределение статов","Статы ближнего боя","Статы защиты","Статы меча","Статы оружия","Статы фрукта"},
- ["Фрукты"]={"Трекер фруктов","Оповещения о фруктах","Список фруктов","Избранные фрукты"},
- ["Игрок"]={"Настройка скорости","Настройка прыжка","Бесконечный прыжок","Отображение координат","Информация о персонаже"},
- ["Разное"]={"Переподключение (кнопка UI)","Смена сервера (кнопка UI)","Режим экономии FPS","Отображение FPS","Сброс интерфейса"}
+ Farm={"Авто фарм","Авто квест","Фарм уровня","Фарм мастерства","Сбор сундуков","Авто сбор ресурсов"},
+ Combat={"Авто навыки","Помощник прицеливания","Быстрая атака","Уведомления о боссах","Отслеживание комбо"},
+ Sea={"Поиск морских событий","Оповещения о событиях","Трекер морских боссов","Трекер островов"},
+ Teleport={"Острова (быстрый доступ)","NPC (быстрый доступ)","Боссы (быстрый доступ)","Сохранённые точки"},
+ Stats={"Авто распределение статов","Статы ближнего боя","Статы защиты","Статы меча","Статы оружия","Статы фрукта"},
+ Fruits={"Трекер фруктов","Оповещения о фруктах","Список фруктов","Избранные фрукты"},
+ Player={"Настройка скорости","Настройка прыжка","Бесконечный прыжок","Отображение координат","Информация о персонаже"},
+ Misc={"Переподключение (кнопка UI)","Смена сервера (кнопка UI)","Режим экономии FPS","Отображение FPS","Сброс интерфейса"}
 }
 local translations={
  RU={Home="Главная",Farm="Фарм",Combat="Бой",Sea="Море",Teleport="Телепорт",Stats="Статы",Fruits="Фрукты",Player="Игрок",Misc="Разное",Settings="Настройки",Quest="Квесты",
@@ -270,9 +270,10 @@ renderPage=function(key)
   addLabel("SMART MODE анализирует требования выбранной цели и показывает следующий недостающий шаг. Он не выполняет фарм автоматически.")
   local sr=make("Frame",{Size=UDim2.new(1,-5,0,34),BackgroundColor3=palette.card},body);round(sr,7)
   make("TextLabel",{Position=UDim2.fromOffset(9,0),Size=UDim2.new(1,-90,1,0),BackgroundTransparency=1,Text="Smart Mode",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.GothamBold,TextSize=12,TextXAlignment=Enum.TextXAlignment.Left},sr)
-  local sb=button(sr,states["Smart Mode"] and "ON" or "OFF",UDim2.new(1,-65,0,5),UDim2.fromOffset(55,24))
-  sb.BackgroundColor3=states["Smart Mode"] and Color3.fromRGB(39,126,78) or Color3.fromRGB(78,75,78)
-  sb.MouseButton1Click:Connect(function() states["Smart Mode"]=not states["Smart Mode"];sb.Text=states["Smart Mode"] and "ON" or "OFF";sb.BackgroundColor3=states["Smart Mode"] and Color3.fromRGB(39,126,78) or Color3.fromRGB(78,75,78) end)
+  local sb=button(sr,"ON  🔒",UDim2.new(1,-65,0,5),UDim2.fromOffset(55,24))
+  sb.BackgroundColor3=Color3.fromRGB(39,126,78)
+  sb.Active=false
+  sb.AutoButtonColor=false
   local targets={"Godhuman","Tushita","Yama","Instinct (Воля)","Race V2 / V3"}
   addLabel("Выбери цель. Для Godhuman доступен сканер; остальные цели используют ручной трекер.")
   for _,goalName in ipairs(targets) do
@@ -347,13 +348,26 @@ renderPage=function(key)
   end
   addLabel("Сканер читает только локально доступные Player/Data, leaderstats, Backpack и Character. Он не вызывает игровые RemoteEvents и не обходит защиту.")
  elseif key=="Home" then
-  subtitleLabel.Text=tr("subtitle")
-  addLabel(tr("welcome"))
-  addLabel("❄  Green • red • gold holiday colors")
-  addLabel("Tabs are arranged across the top. Swipe sideways to see every tab.")
-  addLabel(tr("hint"))
+  subtitleLabel.Text="Purple Winter • быстрый запуск разделов"
+  addLabel("NEXUS HUB  |  Smart Mode: ON 🔒")
+  addLabel("Выбери нужный раздел — все доступные элементы теперь отображаются внутри своих вкладок.")
+  local shortcuts={{"⚔  Фарм","Farm"},{"📜  Квесты","Quest"},{"✦  Бой","Combat"},{"🌊  Море","Sea"},{"🍈  Фрукты","Fruits"},{"⌖  Телепорт","Teleport"},{"📊  Статы","Stats"},{"⚙  Настройки","Settings"}}
+  for _,entry in ipairs(shortcuts) do
+   local b=button(body,entry[1],UDim2.new(),UDim2.new(1,-5,0,36))
+   b.TextSize=12
+   b.MouseButton1Click:Connect(function() renderPage(entry[2]) end)
+  end
+  addLabel("Камера остаётся под управлением Roblox: меню не блокирует обычный поворот камеры, кроме перетаскивания самого окна.")
+  addLabel("Важно: переключатели игровых действий пока показывают интерфейс; автоматический фарм и полёт не подключены.")
  else
   subtitleLabel.Text=tr("placeholder")
+  if key=="Farm" then
+   addLabel("Выбор предмета для планирования: "..(states["Selected Item"] or "Меч"))
+   for _,choice in ipairs({"Меч","Фрукт","Стиль"}) do
+    local pick=button(body,(states["Selected Item"]==choice and "✓  " or "   ")..choice,UDim2.new(),UDim2.new(1,-5,0,30))
+    pick.MouseButton1Click:Connect(function() states["Selected Item"]=choice;renderPage("Farm") end)
+   end
+  end
   for _,feature in ipairs(pageData[key] or {}) do addToggle(feature) end
   monitorLabel=make("TextLabel",{Size=UDim2.new(1,-5,0,54),BackgroundColor3=palette.panel,BackgroundTransparency=.08,
    Text=monitorMessage,TextColor3=Color3.fromRGB(255,235,190),Font=Enum.Font.Gotham,TextSize=10,TextWrapped=true,
