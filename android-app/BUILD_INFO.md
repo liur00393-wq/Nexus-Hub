@@ -1,0 +1,1 @@
+Build configuration update: Java and Kotlin bytecode targets are both set to JVM 17.
