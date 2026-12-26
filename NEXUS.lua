@@ -191,7 +191,10 @@ local function monitorSummary()
   end
  end
  monitorMessage=#lines>0 and table.concat(lines,"\n") or "Включи монитор в разделе, чтобы увидеть данные."
- if monitorLabel and monitorLabel.Parent then monitorLabel.Text=monitorMessage end
+ if monitorLabel and monitorLabel.Parent then
+  monitorLabel.Text=monitorMessage
+  monitorLabel.Visible=#lines>0
+ end
 end
 RunService.RenderStepped:Connect(function(dt)
  frameCount=frameCount+1;fpsElapsed=fpsElapsed+dt
@@ -348,9 +351,9 @@ renderPage=function(key)
  else
   subtitleLabel.Text=tr("placeholder")
   for _,feature in ipairs(pageData[key] or {}) do addToggle(feature) end
-  monitorLabel=make("TextLabel",{Size=UDim2.new(1,-5,0,86),BackgroundColor3=palette.panel,BackgroundTransparency=.05,
+  monitorLabel=make("TextLabel",{Size=UDim2.new(1,-5,0,54),BackgroundColor3=palette.panel,BackgroundTransparency=.08,
    Text=monitorMessage,TextColor3=Color3.fromRGB(255,235,190),Font=Enum.Font.Gotham,TextSize=10,TextWrapped=true,
-   TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+   TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,Visible=false},body)
   round(monitorLabel,8)
   addLabel("Рабочие локальные мониторы: координаты, HP, FPS и поиск объектов по названиям в Workspace. Поиск эвристический, не гарантирует обнаружение событий.")
   addLabel("Остальные переключатели пока являются элементами интерфейса и не запускают автоматический фарм/бой/телепортацию.")
