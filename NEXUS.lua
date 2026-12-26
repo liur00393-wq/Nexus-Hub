@@ -13,8 +13,9 @@ if old then old:Destroy() end
 local gui = Instance.new("ScreenGui")
 gui.Name = "NEXUS_HUB"
 gui.ResetOnSpawn = false
-gui.DisplayOrder = 9999
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder = 2147483647
+gui.IgnoreGuiInset = true
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 gui.Parent = pg
 
 local function make(class, props, parent)
@@ -116,10 +117,21 @@ body=make("ScrollingFrame",{Position=UDim2.fromOffset(10,133),Size=UDim2.new(1,-
 make("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},body)
 make("UIPadding",{PaddingBottom=UDim.new(0,5)},body)
 
-launcher=button(gui,"❄",UDim2.new(0,18,.55,-25),UDim2.fromOffset(52,52))
-launcher.TextSize=25
+launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(56,56))
+launcher.TextSize=17
+launcher.Font=Enum.Font.GothamBlack
 launcher.BackgroundColor3=Color3.fromRGB(153,43,51)
+launcher.TextColor3=Color3.fromRGB(255,238,205)
 outline(launcher,Color3.fromRGB(255,218,128))
+-- Small festive Santa hat accent attached to the launcher icon.
+local hat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(25,12),Position=UDim2.new(0,1,0,-5),
+ BackgroundColor3=Color3.fromRGB(190,35,48),Rotation=-22,BorderSizePixel=0,ZIndex=launcher.ZIndex+2},launcher)
+round(hat,5)
+make("Frame",{Size=UDim2.new(1,3,0,4),Position=UDim2.new(0,-2,1,-3),BackgroundColor3=Color3.fromRGB(255,248,232),
+ BorderSizePixel=0,ZIndex=hat.ZIndex+1},hat)
+local pom=make("Frame",{Size=UDim2.fromOffset(7,7),Position=UDim2.new(1,-2,0,-3),BackgroundColor3=Color3.fromRGB(255,255,245),
+ BorderSizePixel=0,ZIndex=hat.ZIndex+2},launcher)
+round(pom,8)
 launcher.Visible=false
 launcher.MouseButton1Click:Connect(function() main.Visible=true;launcher.Visible=false end)
 
