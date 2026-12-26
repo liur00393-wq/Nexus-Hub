@@ -38,6 +38,9 @@ end
 
 local alpha,scale,themeIndex,language=0.28,1,1,"RU"
 local states={["Smart Mode"]=true,["Selected Item"]="Меч"}
+local menuMode="New"
+local tabButtons={}
+local tabLayout
 local palette={}
 local main,header,tabsBar,body,titleLabel,subtitleLabel,launcher
 local currentPage="Главная"
@@ -107,9 +110,9 @@ local close=button(header,"×",UDim2.new(1,-35,0,6),UDim2.fromOffset(27,27))
 close.BackgroundColor3=Color3.fromRGB(139,42,49)
 close.MouseButton1Click:Connect(function() main.Visible=false;launcher.Visible=true end)
 
-tabsBar=make("Frame",{Position=UDim2.fromOffset(10,56),Size=UDim2.new(0,112,1,-66),BackgroundColor3=Color3.fromRGB(19,10,37),BackgroundTransparency=.04,BorderSizePixel=0},main)
+tabsBar=make("ScrollingFrame",{Position=UDim2.fromOffset(10,56),Size=UDim2.new(0,112,1,-66),BackgroundColor3=Color3.fromRGB(19,10,37),BackgroundTransparency=.04,BorderSizePixel=0,ScrollBarThickness=2,ScrollingDirection=Enum.ScrollingDirection.Y,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y},main)
 round(tabsBar,13);outline(tabsBar,Color3.fromRGB(94,42,151))
-make("UIListLayout",{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},tabsBar)
+tabLayout=make("UIListLayout",{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},tabsBar)
 make("UIPadding",{PaddingLeft=UDim.new(0,5),PaddingTop=UDim.new(0,7),PaddingRight=UDim.new(0,5)},tabsBar)
 
 titleLabel=make("TextLabel",{Position=UDim2.fromOffset(134,58),Size=UDim2.new(1,-148,0,24),BackgroundTransparency=1,
@@ -246,6 +249,9 @@ renderPage=function(key)
  titleLabel.Text=name
  if key=="Settings" then
   subtitleLabel.Text=tr("subtitle")
+  addSettingButtons("Стиль меню: "..(menuMode=="New" and "NEW • боковое" or "OLD • компактное"),"NEW MENU","OLD MENU",
+   function() menuMode="New";applyMenuMode();renderPage("Settings") end,
+   function() menuMode="Old";applyMenuMode();renderPage("Settings") end)
   addSettingButtons(tr("lang").." : "..(language=="RU" and "Русский" or "English"),"РУССКИЙ","ENGLISH",
    function() language="RU";renderPage("Settings") end,function() language="EN";renderPage("Settings") end)
   addSettingButtons(tr("themes").." : "..themeIndex.." / 1000","◀ −1","+1 ▶",
@@ -361,6 +367,10 @@ renderPage=function(key)
   addLabel("Важно: переключатели игровых действий пока показывают интерфейс; автоматический фарм и полёт не подключены.")
  else
   subtitleLabel.Text=tr("placeholder")
+  if key=="Combat" then
+   addLabel("Боевые настройки отображаются сразу. Поддерживаются только обычные игровые атаки и управление камерой; эксплойт-попадания и обход античита не включены.")
+   addLabel("Воздушный бой зависит от штатной механики выбранного оружия/стиля в Blox Fruits. Этот интерфейс не меняет серверную регистрацию попаданий.")
+  end
   if key=="Farm" then
    addLabel("Выбор предмета для планирования: "..(states["Selected Item"] or "Меч"))
    for _,choice in ipairs({"Меч","Фрукт","Стиль"}) do
@@ -381,12 +391,33 @@ end
 local tabNames={Home="⌂  Главная",Farm="⚔  Фарм",Combat="✦  Бой",Sea="♜  Море",Teleport="⌖  Телепорт",Stats="▥  Статы",Fruits="◆  Фрукты",Player="♙  Игрок",Misc="⚡  Разное",Quest="▤  Квесты",Settings="⚙  Настройки"}
 for i,key in ipairs(keys) do
  local b=button(tabsBar,tabNames[key] or tr(key),UDim2.fromOffset(0,0),UDim2.new(1,0,0,31))
- b.LayoutOrder=i;b.TextSize=10;b.BackgroundColor3=Color3.fromRGB(39,18,69)
+ b.LayoutOrder=i;b.TextSize=10;b.BackgroundColor3=Color3.fromRGB(39,18,69);tabButtons[key]=b
  if key=="Home" then b.BackgroundColor3=Color3.fromRGB(104,24,220) end
  b.MouseButton1Click:Connect(function()
   for _,child in ipairs(tabsBar:GetChildren()) do if child:IsA("TextButton") then child.BackgroundColor3=Color3.fromRGB(39,18,69) end end
   b.BackgroundColor3=Color3.fromRGB(104,24,220);renderPage(key)
  end)
+end
+
+local function applyMenuMode()
+ if menuMode=="New" then
+  tabsBar.Position=UDim2.fromOffset(10,56);tabsBar.Size=UDim2.new(0,112,1,-66)
+  tabsBar.ScrollingDirection=Enum.ScrollingDirection.Y;tabsBar.AutomaticCanvasSize=Enum.AutomaticSize.Y
+  tabLayout.FillDirection=Enum.FillDirection.Vertical
+  titleLabel.Position=UDim2.fromOffset(134,58);titleLabel.Size=UDim2.new(1,-148,0,24)
+  subtitleLabel.Position=UDim2.fromOffset(134,82);subtitleLabel.Size=UDim2.new(1,-148,0,18)
+  body.Position=UDim2.fromOffset(128,108);body.Size=UDim2.new(1,-138,1,-118)
+  for _,b in pairs(tabButtons) do b.Size=UDim2.new(1,0,0,31) end
+ else
+  tabsBar.Position=UDim2.fromOffset(10,56);tabsBar.Size=UDim2.new(1,-20,0,38)
+  tabsBar.ScrollingDirection=Enum.ScrollingDirection.X;tabsBar.AutomaticCanvasSize=Enum.AutomaticSize.X
+  tabLayout.FillDirection=Enum.FillDirection.Horizontal
+  titleLabel.Position=UDim2.fromOffset(12,101);titleLabel.Size=UDim2.new(1,-24,0,24)
+  subtitleLabel.Position=UDim2.fromOffset(12,124);subtitleLabel.Size=UDim2.new(1,-24,0,18)
+  body.Position=UDim2.fromOffset(10,148);body.Size=UDim2.new(1,-20,1,-158)
+  for _,b in pairs(tabButtons) do b.Size=UDim2.fromOffset(82,28) end
+ end
+ tabsBar.CanvasPosition=Vector2.new(0,0)
 end
 
 local function draggable(handle,target)
@@ -408,6 +439,7 @@ end
 draggable(header,main)
 draggable(launcher,launcher)
 
+applyMenuMode()
 applyTheme()
 applyAlpha()
 renderPage("Home")
