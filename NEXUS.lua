@@ -29,7 +29,7 @@ local function outline(o,color)
  make("UIStroke",{Color=color or Color3.fromRGB(238,190,85),Thickness=1.2,Transparency=0.2},o)
 end
 local function button(parent,txt,pos,size)
- local b=make("TextButton",{Position=pos,Size=size,BackgroundColor3=Color3.fromRGB(34,58,49),
+ local b=make("TextButton",{Position=pos,Size=size,BackgroundColor3=Color3.fromRGB(48,18,91),
   BackgroundTransparency=0.04,Text=txt,TextColor3=Color3.fromRGB(255,246,220),
   Font=Enum.Font.GothamBold,TextSize=11,AutoButtonColor=true},parent)
  round(b,7)
@@ -62,8 +62,8 @@ local translations={
 local keys={"Home","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","Misc","Quest","Settings"}
 local function tr(k) return translations[language][k] or k end
 local function makePalette(n)
- local hue=((n-1)*0.61803398875)%1
- return {accent=Color3.fromHSV(hue,0.58,1),bg=Color3.fromHSV(hue,0.34,0.105),panel=Color3.fromHSV(hue,0.30,0.17),card=Color3.fromHSV(hue,0.27,0.23)}
+ local hue=(0.76+((n-1)*0.013))%1
+ return {accent=Color3.fromHSV(hue,0.82,1),bg=Color3.fromRGB(9,5,20),panel=Color3.fromRGB(20,10,38),card=Color3.fromRGB(31,16,55)}
 end
 local function applyTheme()
  palette=makePalette(themeIndex)
@@ -84,40 +84,44 @@ local function applyAlpha()
  body.BackgroundTransparency=1
 end
 local function applyScale()
- if main then
-  main.Size=UDim2.fromOffset(math.floor(510*scale),math.floor(360*scale))
- end
+ if main and main:FindFirstChild("ResponsiveScale") then main.ResponsiveScale.Scale=viewportScale*scale end
 end
 
-main=make("Frame",{Name="Main",Size=UDim2.fromOffset(510,360),Position=UDim2.new(.5,-255,.5,-180),
- BackgroundColor3=Color3.fromRGB(18,30,27),BackgroundTransparency=alpha,BorderSizePixel=0,ClipsDescendants=true},gui)
-round(main,13); outline(main,Color3.fromRGB(232,190,94))
-header=make("Frame",{Size=UDim2.new(1,0,0,40),BackgroundColor3=Color3.fromRGB(28,66,52),BorderSizePixel=0},main)
-round(header,13)
+local camera=workspace.CurrentCamera
+local vp=camera and camera.ViewportSize or Vector2.new(900,650)
+local viewportScale=math.clamp(math.min(vp.X/820,vp.Y/560),.42,1)
+main=make("Frame",{Name="Main",AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(780,500),Position=UDim2.new(.5,0,.5,0),
+ BackgroundColor3=Color3.fromRGB(9,5,20),BackgroundTransparency=alpha,BorderSizePixel=0,ClipsDescendants=true},gui)
+make("UIScale",{Name="ResponsiveScale",Scale=viewportScale},main)
+round(main,18); outline(main,Color3.fromRGB(163,65,255))
+make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(23,9,47)),ColorSequenceKeypoint.new(1,Color3.fromRGB(7,5,18))}),Rotation=25},main)
+header=make("Frame",{Size=UDim2.new(1,0,0,46),BackgroundColor3=Color3.fromRGB(18,8,36),BorderSizePixel=0},main)
+round(header,16)
 make("Frame",{Position=UDim2.new(0,0,1,-10),Size=UDim2.new(1,0,0,10),BackgroundColor3=header.BackgroundColor3,BorderSizePixel=0},header)
-make("TextLabel",{Position=UDim2.fromOffset(12,0),Size=UDim2.new(1,-100,1,0),BackgroundTransparency=1,
- Text="❄  NEXUS HUB  ✦  WINTER EDITION",TextColor3=Color3.fromRGB(255,226,155),Font=Enum.Font.GothamBlack,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left},header)
+local logo=make("Frame",{Position=UDim2.fromOffset(10,5),Size=UDim2.fromOffset(36,36),BackgroundColor3=Color3.fromRGB(83,22,166),BorderSizePixel=0},header);round(logo,12);outline(logo,Color3.fromRGB(196,116,255))
+make("TextLabel",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="NH",TextColor3=Color3.new(1,1,1),Font=Enum.Font.GothamBlack,TextSize=17},logo)
+make("TextLabel",{Position=UDim2.fromOffset(54,0),Size=UDim2.new(1,-145,1,0),BackgroundTransparency=1,
+ Text="NEXUS HUB  ✦  PURPLE WINTER",TextColor3=Color3.fromRGB(239,218,255),Font=Enum.Font.GothamBlack,TextSize=16,TextXAlignment=Enum.TextXAlignment.Left},header)
+make("TextLabel",{Position=UDim2.new(1,-115,0,0),Size=UDim2.fromOffset(72,46),BackgroundTransparency=1,Text="● v2.0",TextColor3=Color3.fromRGB(120,255,164),Font=Enum.Font.GothamBold,TextSize=11},header)
 local close=button(header,"×",UDim2.new(1,-35,0,6),UDim2.fromOffset(27,27))
 close.BackgroundColor3=Color3.fromRGB(139,42,49)
 close.MouseButton1Click:Connect(function() main.Visible=false;launcher.Visible=true end)
 
-tabsBar=make("ScrollingFrame",{Position=UDim2.fromOffset(8,46),Size=UDim2.new(1,-16,0,36),BackgroundColor3=Color3.fromRGB(28,66,52),
- BackgroundTransparency=.08,BorderSizePixel=0,ScrollBarThickness=2,ScrollingDirection=Enum.ScrollingDirection.X,
- CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.X},main)
-round(tabsBar,8)
-make("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},tabsBar)
-make("UIPadding",{PaddingLeft=UDim.new(0,5),PaddingTop=UDim.new(0,4),PaddingRight=UDim.new(0,5)},tabsBar)
+tabsBar=make("Frame",{Position=UDim2.fromOffset(10,56),Size=UDim2.new(0,112,1,-66),BackgroundColor3=Color3.fromRGB(19,10,37),BackgroundTransparency=.04,BorderSizePixel=0},main)
+round(tabsBar,13);outline(tabsBar,Color3.fromRGB(94,42,151))
+make("UIListLayout",{FillDirection=Enum.FillDirection.Vertical,Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},tabsBar)
+make("UIPadding",{PaddingLeft=UDim.new(0,5),PaddingTop=UDim.new(0,7),PaddingRight=UDim.new(0,5)},tabsBar)
 
-titleLabel=make("TextLabel",{Position=UDim2.fromOffset(12,88),Size=UDim2.new(1,-24,0,22),BackgroundTransparency=1,
+titleLabel=make("TextLabel",{Position=UDim2.fromOffset(134,58),Size=UDim2.new(1,-148,0,24),BackgroundTransparency=1,
  Text="",TextColor3=Color3.fromRGB(255,226,155),Font=Enum.Font.GothamBold,TextSize=14,TextXAlignment=Enum.TextXAlignment.Left},main)
-subtitleLabel=make("TextLabel",{Position=UDim2.fromOffset(12,110),Size=UDim2.new(1,-24,0,18),BackgroundTransparency=1,
+subtitleLabel=make("TextLabel",{Position=UDim2.fromOffset(134,82),Size=UDim2.new(1,-148,0,18),BackgroundTransparency=1,
  Text="",TextColor3=Color3.fromRGB(206,220,207),Font=Enum.Font.Gotham,TextSize=10,TextXAlignment=Enum.TextXAlignment.Left},main)
-body=make("ScrollingFrame",{Position=UDim2.fromOffset(10,133),Size=UDim2.new(1,-20,1,-143),BackgroundTransparency=1,
+body=make("ScrollingFrame",{Position=UDim2.fromOffset(128,108),Size=UDim2.new(1,-138,1,-118),BackgroundTransparency=1,
  BorderSizePixel=0,ScrollBarThickness=4,CanvasSize=UDim2.fromOffset(0,0),AutomaticCanvasSize=Enum.AutomaticSize.Y},main)
 make("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},body)
 make("UIPadding",{PaddingBottom=UDim.new(0,5)},body)
 
-launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(56,56))
+launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(58,58))
 launcher.TextSize=17
 launcher.Font=Enum.Font.GothamBlack
 launcher.BackgroundColor3=Color3.fromRGB(153,43,51)
@@ -360,11 +364,15 @@ renderPage=function(key)
  end
 end
 
-local tabNames={Home="Главная",Farm="Фарм",Combat="Бой",Sea="Море",Teleport="Телепорт",Stats="Статы",Fruits="Фрукты",Player="Игрок",Misc="Разное",Settings="Настройки"}
+local tabNames={Home="⌂  Главная",Farm="⚔  Фарм",Combat="✦  Бой",Sea="♜  Море",Teleport="⌖  Телепорт",Stats="▥  Статы",Fruits="◆  Фрукты",Player="♙  Игрок",Misc="⚡  Разное",Quest="▤  Квесты",Settings="⚙  Настройки"}
 for i,key in ipairs(keys) do
- local b=button(tabsBar,tr(key),UDim2.fromOffset(0,0),UDim2.fromOffset(key=="Settings" and 86 or 72,27))
- b.LayoutOrder=i
- b.MouseButton1Click:Connect(function() renderPage(key) end)
+ local b=button(tabsBar,tabNames[key] or tr(key),UDim2.fromOffset(0,0),UDim2.new(1,0,0,31))
+ b.LayoutOrder=i;b.TextSize=10;b.BackgroundColor3=Color3.fromRGB(39,18,69)
+ if key=="Home" then b.BackgroundColor3=Color3.fromRGB(104,24,220) end
+ b.MouseButton1Click:Connect(function()
+  for _,child in ipairs(tabsBar:GetChildren()) do if child:IsA("TextButton") then child.BackgroundColor3=Color3.fromRGB(39,18,69) end end
+  b.BackgroundColor3=Color3.fromRGB(104,24,220);renderPage(key)
+ end)
 end
 
 local function draggable(handle,target)
