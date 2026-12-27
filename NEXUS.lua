@@ -344,6 +344,72 @@ renderPage=function(key)
    function() scale=math.clamp(scale-.1,.65,1.25);applyScale();renderPage("Settings") end,
    function() scale=math.clamp(scale+.1,.65,1.25);applyScale();renderPage("Settings") end)
   addLabel("The menu and pages are clipped and scroll inside the window.")
+ elseif key=="Stats" then
+  subtitleLabel.Text="Локальные данные персонажа и статистики • только чтение"
+  addLabel("Показываются только значения, которые Roblox действительно реплицировал этому клиенту. Отсутствующие данные не подменяются догадками.")
+  local result=make("Frame",{Size=UDim2.new(1,-5,0,260),BackgroundColor3=palette.panel,BackgroundTransparency=.06},body)
+  round(result,8)
+  local output=make("TextLabel",{Position=UDim2.fromOffset(9,8),Size=UDim2.new(1,-18,1,-16),BackgroundTransparency=1,Text="Нажми «Обновить статистику».",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},result)
+  local function refreshStats()
+   local rows={}
+   local roots={{"Data",player:FindFirstChild("Data")},{"leaderstats",player:FindFirstChild("leaderstats")}}
+   local scanned=0
+   for _,entry in ipairs(roots) do
+    local root=entry[2]
+    if root then
+     for _,obj in ipairs(root:GetDescendants()) do
+      scanned=scanned+1
+      if scanned>5000 or #rows>=50 then break end
+      if obj:IsA("IntValue") or obj:IsA("NumberValue") or obj:IsA("StringValue") or obj:IsA("BoolValue") then
+       table.insert(rows,entry[1].." / "..obj.Name..": "..tostring(obj.Value))
+      end
+     end
+    end
+   end
+   if #rows==0 then table.insert(rows,"Нет доступных числовых/текстовых значений в Data или leaderstats.") end
+   table.insert(rows,1,"Проверено контейнеров: Data, leaderstats")
+   output.Text=table.concat(rows,"\n")
+  end
+  local refresh=button(body,"⟳  ОБНОВИТЬ СТАТИСТИКУ",UDim2.new(),UDim2.new(1,-5,0,34))
+  refresh.MouseButton1Click:Connect(function()
+   local ok,err=pcall(refreshStats)
+   if not ok then output.Text="Ошибка чтения статистики: "..tostring(err) end
+  end)
+  refreshStats()
+  addLabel("Локальный сканер не изменяет Beli, Fragments, уровни или серверный прогресс.")
+ elseif key=="Player" then
+  subtitleLabel.Text="Состояние персонажа • локальная диагностика"
+  local result=make("Frame",{Size=UDim2.new(1,-5,0,210),BackgroundColor3=palette.panel,BackgroundTransparency=.06},body)
+  round(result,8)
+  local output=make("TextLabel",{Position=UDim2.fromOffset(9,8),Size=UDim2.new(1,-18,1,-16),BackgroundTransparency=1,Text="Нажми «Обновить состояние».",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},result)
+  local function refreshPlayer()
+   local char=player.Character
+   local hum=char and char:FindFirstChildOfClass("Humanoid")
+   local root=char and char:FindFirstChild("HumanoidRootPart")
+   local tool=char and char:FindFirstChildOfClass("Tool")
+   local lines={"Персонаж: "..(char and char.Name or "не загружен")}
+   if hum then
+    table.insert(lines,string.format("HP: %.0f / %.0f",hum.Health,hum.MaxHealth))
+    table.insert(lines,"Скорость ходьбы: "..tostring(hum.WalkSpeed))
+    table.insert(lines,"Прыжок: "..tostring(hum.UseJumpPower and hum.JumpPower or hum.JumpHeight))
+    table.insert(lines,"Состояние: "..tostring(hum:GetState()))
+   else table.insert(lines,"Humanoid: не найден") end
+   if root then
+    local p=root.Position
+    table.insert(lines,string.format("Координаты: X %.1f | Y %.1f | Z %.1f",p.X,p.Y,p.Z))
+   else table.insert(lines,"Координаты: недоступны") end
+   table.insert(lines,"Инструмент в руках: "..(tool and tool.Name or "нет"))
+   local camera=workspace.CurrentCamera
+   if camera then table.insert(lines,"Поле зрения камеры: "..math.floor(camera.FieldOfView)) end
+   output.Text=table.concat(lines,"\n")
+  end
+  local refresh=button(body,"⟳  ОБНОВИТЬ СОСТОЯНИЕ",UDim2.new(),UDim2.new(1,-5,0,34))
+  refresh.MouseButton1Click:Connect(function()
+   local ok,err=pcall(refreshPlayer)
+   if not ok then output.Text="Ошибка диагностики: "..tostring(err) end
+  end)
+  refreshPlayer()
+  addLabel("Эта страница только читает локальное состояние персонажа. Она не меняет скорость, прыжок или серверные параметры.")
  elseif key=="Scout" then
   subtitleLabel.Text="Мир • подсказки • инвентарь • только чтение"
   addLabel("Сканер ищет реплицируемые объекты в Workspace. Он не телепортирует персонажа, не атакует и не вызывает игровые RemoteEvents.")
