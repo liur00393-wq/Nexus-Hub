@@ -88,13 +88,12 @@ local function applyAlpha()
  tabsBar.BackgroundTransparency=math.min(.72,alpha+.12)
  body.BackgroundTransparency=1
 end
-local function applyScale()
- if main and main:FindFirstChild("ResponsiveScale") then main.ResponsiveScale.Scale=viewportScale*scale end
-end
-
 local camera=workspace.CurrentCamera
 local vp=camera and camera.ViewportSize or Vector2.new(900,650)
 local viewportScale=math.clamp(math.min(vp.X/820,vp.Y/560),.42,1)
+local function applyScale()
+ if main and main:FindFirstChild("ResponsiveScale") then main.ResponsiveScale.Scale=viewportScale*scale end
+end
 main=make("Frame",{Name="Main",AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(780,500),Position=UDim2.new(.5,0,.5,0),
  BackgroundColor3=Color3.fromRGB(9,5,20),BackgroundTransparency=alpha,BorderSizePixel=0,ClipsDescendants=true},gui)
 make("UIScale",{Name="ResponsiveScale",Scale=viewportScale},main)
@@ -183,9 +182,18 @@ local fpsConnection
 local function notify(msg)
  pcall(function() StarterGui:SetCore("SendNotification",{Title="NEXUS HUB",Text=msg,Duration=5}) end)
 end
-local function scanWorld()
+local worldScanCache=nil
+local worldScanAt=0
+local WORLD_SCAN_INTERVAL=8
+local WORLD_SCAN_LIMIT=12000
+local function scanWorld(force)
+ local now=os.clock()
+ if not force and worldScanCache and (now-worldScanAt)<WORLD_SCAN_INTERVAL then return worldScanCache end
  local found={leviathan={},seaBeast={},fruit={},boss={},island={}}
+ local scanned=0
  for _,obj in ipairs(workspace:GetDescendants()) do
+  scanned=scanned+1
+  if scanned>WORLD_SCAN_LIMIT then break end
   local n=string.lower(obj.Name or "")
   if string.find(n,"leviathan",1,true) then table.insert(found.leviathan,obj.Name)
   elseif string.find(n,"sea beast",1,true) or string.find(n,"seabeast",1,true) then table.insert(found.seaBeast,obj.Name) end
@@ -193,6 +201,8 @@ local function scanWorld()
   if string.find(n,"boss",1,true) then table.insert(found.boss,obj.Name) end
   if obj:IsA("Model") and (string.find(n,"island",1,true) or string.find(n,"tiki",1,true) or string.find(n,"castle",1,true)) then table.insert(found.island,obj.Name) end
  end
+ found.scanned=math.min(scanned,WORLD_SCAN_LIMIT);found.truncated=scanned>WORLD_SCAN_LIMIT
+ worldScanCache=found;worldScanAt=now
  return found
 end
 local function monitorSummary()
@@ -207,9 +217,10 @@ local function monitorSummary()
  if states["Информация о персонаже"] then
   table.insert(lines,"Персонаж: "..(hum and ("HP "..math.floor(hum.Health).."/"..math.floor(hum.MaxHealth)) or "не найден"))
  end
+ setFpsSampling(states["Отображение FPS"]==true)
  if states["Отображение FPS"] then table.insert(lines,"FPS: "..tostring(fpsValue)) end
  if states["Поиск морских событий"] or states["Оповещения о событиях"] or states["Трекер морских боссов"] or states["Трекер островов"] or states["Трекер фруктов"] or states["Оповещения о фруктах"] then
-  local f=scanWorld()
+  local f=scanWorld(false)
   if states["Поиск морских событий"] or states["Оповещения о событиях"] then
    table.insert(lines,"Leviathan: "..#f.leviathan.." | Sea Beast: "..#f.seaBeast)
    local key=table.concat(f.leviathan,"|")..table.concat(f.seaBeast,"|")
@@ -229,13 +240,17 @@ local function monitorSummary()
   monitorLabel.Visible=#lines>0
  end
 end
-local fpsConnection=RunService.RenderStepped:Connect(function(dt)
- frameCount=frameCount+1;fpsElapsed=fpsElapsed+dt
- if fpsElapsed>=1 then fpsValue=math.floor(frameCount/fpsElapsed);frameCount=0;fpsElapsed=0 end
-end)
-gui.Destroying:Connect(function()
- if fpsConnection then fpsConnection:Disconnect() end
-end)
+local function setFpsSampling(enabled)
+ if enabled and not fpsConnection then
+  fpsConnection=RunService.RenderStepped:Connect(function(dt)
+   frameCount=frameCount+1;fpsElapsed=fpsElapsed+dt
+   if fpsElapsed>=1 then fpsValue=math.floor(frameCount/fpsElapsed);frameCount=0;fpsElapsed=0 end
+  end)
+ elseif not enabled and fpsConnection then
+  fpsConnection:Disconnect();fpsConnection=nil;fpsValue=0;frameCount=0;fpsElapsed=0
+ end
+end
+gui.Destroying:Connect(function() if fpsConnection then fpsConnection:Disconnect();fpsConnection=nil end end)
 task.spawn(function()
  while gui.Parent do
   monitorSummary()
@@ -512,22 +527,29 @@ local function applyMenuMode()
  tabsBar.CanvasPosition=Vector2.new(0,0)
 end
 
+local dragState={}
+local dragConnections={}
 local function draggable(handle,target)
- local dragging=false
- local startPos,startPointer
- handle.InputBegan:Connect(function(input)
+ local state={dragging=false,target=target};dragState[handle]=state
+ dragConnections[#dragConnections+1]=handle.InputBegan:Connect(function(input)
   if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
-   dragging=true;startPointer=input.Position;startPos=target.Position
-   input.Changed:Connect(function() if input.UserInputState==Enum.UserInputState.End then dragging=false end end)
-  end
- end)
- UIS.InputChanged:Connect(function(input)
-  if dragging and (input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch) then
-   local d=input.Position-startPointer
-   target.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y)
+   state.dragging=true;state.startPointer=input.Position;state.startPos=target.Position
   end
  end)
 end
+ dragConnections[#dragConnections+1]=UIS.InputChanged:Connect(function(input)
+  if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
+  for _,state in pairs(dragState) do if state.dragging then
+   local d=input.Position-state.startPointer
+   state.target.Position=UDim2.new(state.startPos.X.Scale,state.startPos.X.Offset+d.X,state.startPos.Y.Scale,state.startPos.Y.Offset+d.Y)
+  end end
+end)
+ dragConnections[#dragConnections+1]=UIS.InputEnded:Connect(function(input)
+  if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
+   for _,state in pairs(dragState) do state.dragging=false end
+  end
+end)
+ gui.Destroying:Connect(function() for _,c in ipairs(dragConnections) do c:Disconnect() end;table.clear(dragConnections);table.clear(dragState) end)
 draggable(header,main)
 draggable(launcher,launcher)
 
