@@ -97,6 +97,24 @@ end
 main=make("Frame",{Name="Main",AnchorPoint=Vector2.new(.5,.5),Size=UDim2.fromOffset(780,500),Position=UDim2.new(.5,0,.5,0),
  BackgroundColor3=Color3.fromRGB(9,5,20),BackgroundTransparency=alpha,BorderSizePixel=0,ClipsDescendants=true},gui)
 make("UIScale",{Name="ResponsiveScale",Scale=viewportScale},main)
+local viewportConnections={}
+local function refreshViewportScale()
+ local cam=workspace.CurrentCamera
+ if not cam then return end
+ local size=cam.ViewportSize
+ viewportScale=math.clamp(math.min(size.X/820,size.Y/560),.42,1)
+ applyScale()
+end
+local function bindViewportCamera()
+ for _,connection in ipairs(viewportConnections) do connection:Disconnect() end
+ table.clear(viewportConnections)
+ local cam=workspace.CurrentCamera
+ if cam then viewportConnections[#viewportConnections+1]=cam:GetPropertyChangedSignal("ViewportSize"):Connect(refreshViewportScale) end
+ refreshViewportScale()
+end
+bindViewportCamera()
+viewportConnections[#viewportConnections+1]=workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindViewportCamera)
+gui.Destroying:Connect(function() for _,connection in ipairs(viewportConnections) do connection:Disconnect() end;table.clear(viewportConnections) end)
 round(main,18); outline(main,Color3.fromRGB(163,65,255))
 make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(23,9,47)),ColorSequenceKeypoint.new(1,Color3.fromRGB(7,5,18))}),Rotation=25},main)
 header=make("Frame",{Size=UDim2.new(1,0,0,46),BackgroundColor3=Color3.fromRGB(18,8,36),BorderSizePixel=0},main)
@@ -157,7 +175,7 @@ launcher.Visible=false
 launcher.MouseButton1Click:Connect(function() main.Visible=true;launcher.Visible=false end)
 
 -- Global menu hotkey: RightControl works on desktop and supported keyboards.
-UIS.InputBegan:Connect(function(input, processed)
+local hotkeyConnection=UIS.InputBegan:Connect(function(input, processed)
  if processed then return end
  if input.KeyCode == Enum.KeyCode.RightControl then
   local show = not main.Visible
@@ -165,6 +183,7 @@ UIS.InputBegan:Connect(function(input, processed)
   launcher.Visible = not show
  end
 end)
+gui.Destroying:Connect(function() if hotkeyConnection then hotkeyConnection:Disconnect();hotkeyConnection=nil end end)
 
 local function addLabel(txt)
  local l=make("TextLabel",{Size=UDim2.new(1,-5,0,34),BackgroundColor3=palette.card,BackgroundTransparency=.12,
