@@ -210,16 +210,22 @@ local function scanWorld(force)
  local now=os.clock()
  if not force and worldScanCache and (now-worldScanAt)<WORLD_SCAN_INTERVAL then return worldScanCache end
  local found={leviathan={},seaBeast={},fruit={},boss={},island={}}
+ local seen={leviathan={},seaBeast={},fruit={},boss={},island={}}
+ local function addFound(bucket,name)
+  if #found[bucket]>=20 or seen[bucket][name] then return end
+  seen[bucket][name]=true
+  table.insert(found[bucket],name)
+ end
  local scanned=0
  for _,obj in ipairs(workspace:GetDescendants()) do
   scanned=scanned+1
   if scanned>WORLD_SCAN_LIMIT then break end
   local n=string.lower(obj.Name or "")
-  if string.find(n,"leviathan",1,true) then table.insert(found.leviathan,obj.Name)
-  elseif string.find(n,"sea beast",1,true) or string.find(n,"seabeast",1,true) then table.insert(found.seaBeast,obj.Name) end
-  if string.find(n,"fruit",1,true) or string.find(n,"devil",1,true) then table.insert(found.fruit,obj.Name) end
-  if string.find(n,"boss",1,true) then table.insert(found.boss,obj.Name) end
-  if obj:IsA("Model") and (string.find(n,"island",1,true) or string.find(n,"tiki",1,true) or string.find(n,"castle",1,true)) then table.insert(found.island,obj.Name) end
+  if string.find(n,"leviathan",1,true) then addFound("leviathan",obj.Name)
+  elseif string.find(n,"sea beast",1,true) or string.find(n,"seabeast",1,true) then addFound("seaBeast",obj.Name) end
+  if string.find(n,"fruit",1,true) or string.find(n,"devil",1,true) then addFound("fruit",obj.Name) end
+  if string.find(n,"boss",1,true) then addFound("boss",obj.Name) end
+  if obj:IsA("Model") and (string.find(n,"island",1,true) or string.find(n,"tiki",1,true) or string.find(n,"castle",1,true)) then addFound("island",obj.Name) end
  end
  found.scanned=math.min(scanned,WORLD_SCAN_LIMIT);found.truncated=scanned>WORLD_SCAN_LIMIT
  worldScanCache=found;worldScanAt=now
@@ -244,6 +250,7 @@ local function monitorSummary()
   if states["Поиск морских событий"] or states["Оповещения о событиях"] then
    table.insert(lines,"Leviathan: "..#f.leviathan.." | Sea Beast: "..#f.seaBeast)
    local key=table.concat(f.leviathan,"|")..table.concat(f.seaBeast,"|")
+   if key=="" then lastSeen.sea=nil end
    if states["Оповещения о событиях"] and key~="" and key~=lastSeen.sea then notify("Обнаружен объект морского события");lastSeen.sea=key end
   end
   if states["Трекер морских боссов"] then table.insert(lines,"Морские боссы: "..#f.seaBeast) end
@@ -251,6 +258,7 @@ local function monitorSummary()
   if states["Трекер фруктов"] or states["Оповещения о фруктах"] then
    table.insert(lines,"Объекты фруктов: "..#f.fruit)
    local key=table.concat(f.fruit,"|")
+   if key=="" then lastSeen.fruit=nil end
    if states["Оповещения о фруктах"] and key~="" and key~=lastSeen.fruit then notify("Возможно, найден фрукт");lastSeen.fruit=key end
   end
  end
@@ -273,7 +281,8 @@ end
 gui.Destroying:Connect(function() if fpsConnection then fpsConnection:Disconnect();fpsConnection=nil end end)
 task.spawn(function()
  while gui.Parent do
-  monitorSummary()
+  local ok,err=pcall(monitorSummary)
+  if not ok then warn("[NEXUS HUB] Monitor error: "..tostring(err)) end
   task.wait(2)
  end
 end)
@@ -387,7 +396,13 @@ renderPage=function(key)
    resultText.Text=table.concat(lines,"\n")
   end
   local scanButton=button(body,"⟳  СКАНИРОВАТЬ МИР",UDim2.new(),UDim2.new(1,-5,0,34))
-  scanButton.MouseButton1Click:Connect(runScout)
+  scanButton.MouseButton1Click:Connect(function()
+   local ok,err=pcall(runScout)
+   if not ok then
+    resultText.Text="Ошибка сканера: "..tostring(err).."\nПопробуй обновить сканирование."
+    warn("[NEXUS HUB] Scout error: "..tostring(err))
+   end
+  end)
   addLabel("Дополнительно: сканер показывает доступные ProximityPrompt и инструменты в Backpack/Character. Он не нажимает подсказки и не активирует предметы.")
   addLabel("Важно: названия объектов зависят от обновлений игры. Сканер может пропустить объекты, которые не реплицируются клиенту, и не подтверждает наличие предмета для подбора.")
  elseif key=="Quest" then
