@@ -157,6 +157,16 @@ make("TextLabel",{Position=UDim2.new(0,0,1,-17),Size=UDim2.new(1,0,0,12),Backgro
 launcher.Visible=false
 launcher.MouseButton1Click:Connect(function() main.Visible=true;launcher.Visible=false end)
 
+-- Global menu hotkey: RightControl works on desktop and supported keyboards.
+UIS.InputBegan:Connect(function(input, processed)
+ if processed then return end
+ if input.KeyCode == Enum.KeyCode.RightControl then
+  local show = not main.Visible
+  main.Visible = show
+  launcher.Visible = not show
+ end
+end)
+
 local function addLabel(txt)
  local l=make("TextLabel",{Size=UDim2.new(1,-5,0,34),BackgroundColor3=palette.card,BackgroundTransparency=.12,
  Text=txt,TextColor3=Color3.fromRGB(255,239,211),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true},body)
@@ -379,6 +389,7 @@ renderPage=function(key)
  elseif key=="Home" then
   subtitleLabel.Text="Purple Winter • быстрый запуск разделов"
   addLabel("NEXUS HUB  |  Smart Mode: ON 🔒")
+  addLabel("Управление: кнопка закрытия сворачивает меню; плавающая NH-кнопка открывает его. На ПК также работает RightControl.")
   addLabel("Выбери нужный раздел — все доступные элементы теперь отображаются внутри своих вкладок.")
   local shortcuts={{"⚔  Фарм","Farm"},{"📜  Квесты","Quest"},{"✦  Бой","Combat"},{"🌊  Море","Sea"},{"🍈  Фрукты","Fruits"},{"⌖  Телепорт","Teleport"},{"📊  Статы","Stats"},{"⚙  Настройки","Settings"}}
   for _,entry in ipairs(shortcuts) do
