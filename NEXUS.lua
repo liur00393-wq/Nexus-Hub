@@ -634,7 +634,7 @@ local function draggable(handle,target)
  local state={dragging=false,target=target};dragState[handle]=state
  dragConnections[#dragConnections+1]=handle.InputBegan:Connect(function(input)
   if input.UserInputType==Enum.UserInputType.MouseButton1 or input.UserInputType==Enum.UserInputType.Touch then
-   state.dragging=true;state.startPointer=input.Position;state.startPos=target.Position
+   state.dragging=true;state.startPointer=input.Position;state.startAbs=target.AbsolutePosition
   end
  end)
 end
@@ -642,7 +642,19 @@ end
   if input.UserInputType~=Enum.UserInputType.MouseMovement and input.UserInputType~=Enum.UserInputType.Touch then return end
   for _,state in pairs(dragState) do if state.dragging then
    local d=input.Position-state.startPointer
-   state.target.Position=UDim2.new(state.startPos.X.Scale,state.startPos.X.Offset+d.X,state.startPos.Y.Scale,state.startPos.Y.Offset+d.Y)
+   local target=state.target
+   local camera=workspace.CurrentCamera
+   local viewport=camera and camera.ViewportSize
+   local size=target.AbsoluteSize
+   local anchor=target.AnchorPoint
+   local topLeft=state.startAbs+d
+   if viewport then
+    topLeft=Vector2.new(
+     math.clamp(topLeft.X,40-size.X,math.max(40,viewport.X-40)),
+     math.clamp(topLeft.Y,40-size.Y,math.max(40,viewport.Y-40))
+    )
+   end
+   target.Position=UDim2.fromOffset(topLeft.X+size.X*anchor.X,topLeft.Y+size.Y*anchor.Y)
   end end
 end)
  dragConnections[#dragConnections+1]=UIS.InputEnded:Connect(function(input)
