@@ -560,6 +560,178 @@ renderPage=function(key)
   refresh.MouseButton1Click:Connect(function() renderPage("Quest") end)
   addLabel("Агенты только читают данные, доступные клиенту. Если значение не реплицируется или имеет другое имя, будет показано «нет данных», а не выдуманное число.")
   addLabel("Сканер не выполняет игровые действия, не вызывает RemoteEvents и не обходит античит.")
+ elseif key=="Farm" then
+  subtitleLabel.Text="Планировщик фарма • локальный поиск целей"
+  addLabel("NEXUS помогает находить цели и вести план. Он не атакует и не запускает автоматические игровые действия.")
+  addLabel("Выбранный стиль: "..(states["Selected Item"] or "Меч"))
+  for _,choice in ipairs({"Меч","Фрукт","Стиль"}) do
+   local pick=button(body,(states["Selected Item"]==choice and "✓  " or "   ")..choice,UDim2.new(),UDim2.new(1,-5,0,30))
+   pick.MouseButton1Click:Connect(function() states["Selected Item"]=choice;renderPage("Farm") end)
+  end
+  local targetBox=make("TextBox",{Size=UDim2.new(1,-5,0,32),BackgroundColor3=palette.card,Text=states["Farm Target"] or "",PlaceholderText="Имя NPC / моба для поиска",TextColor3=Color3.new(1,1,1),PlaceholderColor3=Color3.fromRGB(180,165,195),Font=Enum.Font.Gotham,TextSize=11,ClearTextOnFocus=false},body)
+  round(targetBox,7)
+  targetBox.FocusLost:Connect(function() states["Farm Target"]=string.sub(targetBox.Text,1,40) end)
+  local result=make("TextLabel",{Size=UDim2.new(1,-5,0,170),BackgroundColor3=palette.panel,Text="Введи имя цели и нажми поиск.",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(result,8)
+  local search=button(body,"⌕  НАЙТИ ЦЕЛИ",UDim2.new(),UDim2.new(1,-5,0,32))
+  search.MouseButton1Click:Connect(function()
+   local query=string.lower(string.gsub(states["Farm Target"] or "","^%s*(.-)%s*$","%1"))
+   if query=="" then result.Text="Сначала введи название NPC или моба.";return end
+   local found={}
+   local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+   local count=0
+   for _,obj in ipairs(workspace:GetDescendants()) do
+    count=count+1;if count>12000 then break end
+    if obj:IsA("Model") and string.find(string.lower(obj.Name),query,1,true) then
+     local hum=obj:FindFirstChildOfClass("Humanoid")
+     local part=obj:FindFirstChild("HumanoidRootPart") or obj:FindFirstChildWhichIsA("BasePart",true)
+     if hum and part and #found<12 then
+      local dist=root and math.floor((root.Position-part.Position).Magnitude) or nil
+      table.insert(found,obj.Name.." • HP "..math.floor(hum.Health).."/"..math.floor(hum.MaxHealth)..(dist and (" • "..dist.." studs") or ""))
+     end
+    end
+   end
+   result.Text=#found>0 and table.concat(found,"\n") or "Подходящие модели с Humanoid не найдены среди первых 12 000 объектов."
+  end)
+  addLabel("Поиск читает только видимые клиенту модели с Humanoid. Это список целей, а не автофарм.")
+ elseif key=="Combat" then
+  subtitleLabel.Text="Снаряжение • локальный трекер действий"
+  addLabel("Здесь доступны сведения о предметах и наблюдение за обычными активациями инструментов. Автоатака и изменение регистрации попаданий не выполняются.")
+  local result=make("TextLabel",{Size=UDim2.new(1,-5,0,170),BackgroundColor3=palette.panel,Text="Инструменты ещё не просканированы.",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(result,8)
+  local function listTools()
+   local names={}
+   local backpack=player:FindFirstChildOfClass("Backpack")
+   for _,container in ipairs({backpack,player.Character}) do
+    if container then for _,obj in ipairs(container:GetChildren()) do if obj:IsA("Tool") then table.insert(names,(container==player.Character and "[В руках] " or "")..obj.Name) end end end
+   end
+   result.Text=#names>0 and table.concat(names,"\n") or "Инструменты не найдены в Backpack/Character."
+  end
+  local refresh=button(body,"⟳  ОБНОВИТЬ СПИСОК ОРУЖИЯ",UDim2.new(),UDim2.new(1,-5,0,32))
+  refresh.MouseButton1Click:Connect(listTools);listTools()
+  local combo=make("TextLabel",{Size=UDim2.new(1,-5,0,55),BackgroundColor3=palette.card,Text="Активации инструментов: 0",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.GothamBold,TextSize=12,TextWrapped=true},body)
+  round(combo,7)
+  local hits,lastHit=0,0
+  local tracked={}
+  local function watch(container)
+   if not container then return end
+   for _,obj in ipairs(container:GetChildren()) do
+    if obj:IsA("Tool") and not tracked[obj] then
+     tracked[obj]=obj.Activated:Connect(function()
+      local now=os.clock()
+      hits=(now-lastHit<=1.2) and (hits+1) or 1
+      lastHit=now
+      combo.Text="Активации инструментов: "..hits.."\nПоследнее действие: "..obj.Name
+     end)
+    end
+   end
+  end
+  watch(player:FindFirstChildOfClass("Backpack"));watch(player.Character)
+  local addedA=player.CharacterAdded:Connect(function(char) task.wait(.5);watch(char) end)
+  local backpack=player:FindFirstChildOfClass("Backpack")
+  local addedB=backpack and backpack.ChildAdded:Connect(function(obj) if obj:IsA("Tool") then watch(backpack) end end)
+  gui.Destroying:Connect(function()
+   addedA:Disconnect()
+   if addedB then addedB:Disconnect() end
+   for _,connection in pairs(tracked) do connection:Disconnect() end
+   table.clear(tracked)
+  end)
+  addLabel("Счётчик реагирует на Tool.Activated, когда игра вызывает это событие на клиенте. Он не подтверждает попадания по противнику.")
+ elseif key=="Sea" then
+  subtitleLabel.Text="Морские события • поиск и уведомления"
+  addLabel("Сканер ищет только названия объектов, доступные клиенту. Результаты не подтверждают активное событие.")
+  local result=make("TextLabel",{Size=UDim2.new(1,-5,0,180),BackgroundColor3=palette.panel,Text="Нажми «Проверить море».",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(result,8)
+  local scan=button(body,"⟳  ПРОВЕРИТЬ МОРЕ",UDim2.new(),UDim2.new(1,-5,0,32))
+  scan.MouseButton1Click:Connect(function()
+   local ok,data=pcall(scanWorld,true)
+   if not ok then result.Text="Ошибка сканера: "..tostring(data);return end
+   result.Text="Объектов проверено: "..data.scanned..(data.truncated and " (лимит достигнут)" or "").."\nLeviathan: "..#data.leviathan.."\nSea Beast: "..#data.seaBeast.."\nБоссы: "..#data.boss.."\nОстрова: "..#data.island
+   for _,name in ipairs(data.leviathan) do result.Text=result.Text.."\n• "..name end
+   for _,name in ipairs(data.seaBeast) do result.Text=result.Text.."\n• "..name end
+  end)
+  addLabel("Автоматические рейды, Factory Raid и Pirate Raid не подключены: клиентский сканер не может безопасно подтвердить запуск этих серверных событий.")
+ elseif key=="Fruits" then
+  subtitleLabel.Text="Фрукты • поиск • избранное"
+  addLabel("Сканер ищет реплицируемые объекты по названиям. Он не подбирает предметы автоматически.")
+  local result=make("TextLabel",{Size=UDim2.new(1,-5,0,190),BackgroundColor3=palette.panel,Text="Нажми поиск фруктов.",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(result,8)
+  local scan=button(body,"⌕  НАЙТИ ФРУКТЫ",UDim2.new(),UDim2.new(1,-5,0,32))
+  scan.MouseButton1Click:Connect(function()
+   local ok,data=pcall(scanWorld,true)
+   if not ok then result.Text="Ошибка поиска: "..tostring(data);return end
+   result.Text="Найдено совпадений: "..#data.fruit..(data.truncated and " • проверка ограничена" or "")
+   if #data.fruit==0 then result.Text=result.Text.."\nВидимые клиенту объекты с названием fruit/devil не найдены."
+   else for _,name in ipairs(data.fruit) do result.Text=result.Text.."\n• "..name end end
+  end)
+  local fav=button(body,"☆  ДОБАВИТЬ ТЕКУЩУЮ ЦЕЛЬ В ИЗБРАННОЕ",UDim2.new(),UDim2.new(1,-5,0,32))
+  fav.MouseButton1Click:Connect(function()
+   local name=states["Fruit Favorite"] or ""
+   if name=="" then name=states["Farm Target"] or "" end
+   if name=="" then notify("Сначала введи название в планировщике Farm");return end
+   states["Fruit Favorite"]=name
+   notify("Избранное: "..name)
+  end)
+  addLabel("Избранное хранится только до закрытия скрипта. Это заметка, не серверная подписка.")
+ elseif key=="Teleport" then
+  subtitleLabel.Text="Навигация • локальные метки без телепорта"
+  addLabel("Можно найти и подсветить доступную клиенту модель. Мгновенная телепортация не используется.")
+  local result=make("TextLabel",{Size=UDim2.new(1,-5,0,150),BackgroundColor3=palette.panel,Text="Введи имя острова, NPC или объекта.",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(result,8)
+  local query=make("TextBox",{Size=UDim2.new(1,-5,0,32),BackgroundColor3=palette.card,Text="",PlaceholderText="Название для поиска",TextColor3=Color3.new(1,1,1),PlaceholderColor3=Color3.fromRGB(180,165,195),Font=Enum.Font.Gotham,TextSize=11,ClearTextOnFocus=false},body)
+  round(query,7)
+  local activeHighlight
+  local search=button(body,"⌕  НАЙТИ И ПОДСВЕТИТЬ",UDim2.new(),UDim2.new(1,-5,0,32))
+  search.MouseButton1Click:Connect(function()
+   local q=string.lower(string.gsub(query.Text,"^%s*(.-)%s*$","%1"))
+   if q=="" then result.Text="Введи название для поиска.";return end
+   local best,dist
+   local root=player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+   local checked=0
+   for _,obj in ipairs(workspace:GetDescendants()) do
+    checked=checked+1;if checked>12000 then break end
+    if obj:IsA("Model") and string.find(string.lower(obj.Name),q,1,true) then
+     local part=obj:FindFirstChild("HumanoidRootPart") or obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart",true)
+     if part then
+      local d=root and (root.Position-part.Position).Magnitude or math.huge
+      if not dist or d<dist then best=obj;dist=d end
+     end
+    end
+   end
+   if not best then result.Text="Подходящий объект не найден среди проверенных клиентских объектов.";return end
+   if activeHighlight then activeHighlight:Destroy() end
+   activeHighlight=Instance.new("Highlight")
+   activeHighlight.Name="NEXUS_LocalWaypoint"
+   activeHighlight.FillColor=palette.accent
+   activeHighlight.OutlineColor=Color3.fromRGB(255,224,142)
+   activeHighlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+   activeHighlight.Adornee=best
+   activeHighlight.Parent=gui
+   result.Text="Метка: "..best.Name.."\nДистанция: "..(dist and math.floor(dist).." studs" or "неизвестно").."\nОбъект подсвечен локально."
+  end)
+  gui.Destroying:Connect(function() if activeHighlight then activeHighlight:Destroy() end end)
+ elseif key=="Misc" then
+  subtitleLabel.Text="Утилиты интерфейса • диагностика"
+  addLabel("Дополнительные локальные инструменты. Они не меняют серверное состояние игры.")
+  local report=make("TextLabel",{Size=UDim2.new(1,-5,0,100),BackgroundColor3=palette.panel,Text="Диагностика ещё не запускалась.",TextColor3=Color3.fromRGB(245,239,221),Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},body)
+  round(report,8)
+  local check=button(body,"✓  ПРОВЕРИТЬ СОСТОЯНИЕ GUI",UDim2.new(),UDim2.new(1,-5,0,32))
+  check.MouseButton1Click:Connect(function()
+   local descendants=gui:GetDescendants()
+   local errors={}
+   if not main.Parent then table.insert(errors,"Main отсутствует") end
+   if not body.Parent then table.insert(errors,"Body отсутствует") end
+   if not launcher.Parent then table.insert(errors,"Launcher отсутствует") end
+   report.Text="GUI-объектов: "..#descendants.."\nViewport: "..tostring(workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or "нет камеры").."\nFPS monitor: "..(fpsConnection and "подключён" or "выключен").."\nСостояние: "..(#errors==0 and "основные элементы на месте" or table.concat(errors,", "))
+  end)
+  local reset=button(body,"↺  СБРОСИТЬ НАСТРОЙКИ МЕНЮ",UDim2.new(),UDim2.new(1,-5,0,32))
+  reset.MouseButton1Click:Connect(function()
+   alpha,scale,themeIndex,language=0.28,1,1,"RU"
+   menuMode="New";applyTheme();applyAlpha();applyScale();applyMenuMode();renderPage("Misc")
+   notify("Настройки интерфейса сброшены")
+  end)
+  local hide=button(body,"СВЕРНУТЬ NEXUS HUB",UDim2.new(),UDim2.new(1,-5,0,32))
+  hide.MouseButton1Click:Connect(function() main.Visible=false;launcher.Visible=true end)
  elseif key=="Home" then
   subtitleLabel.Text="Purple Winter • быстрый запуск разделов"
   addLabel("NEXUS HUB  |  Smart Mode: ON 🔒")
