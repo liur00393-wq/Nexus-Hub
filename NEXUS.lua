@@ -192,6 +192,7 @@ local function addLabel(txt)
  outline(l,Color3.fromRGB(112,76,112))
 end
 local monitorLabel
+local setFpsSampling -- forward declaration: monitorSummary uses this before its implementation
 local monitorMessage = "Мониторы выключены."
 local lastSeen = {}
 local RunService = game:GetService("RunService")
@@ -259,7 +260,7 @@ local function monitorSummary()
   monitorLabel.Visible=#lines>0
  end
 end
-local function setFpsSampling(enabled)
+setFpsSampling = function(enabled)
  if enabled and not fpsConnection then
   fpsConnection=RunService.RenderStepped:Connect(function(dt)
    frameCount=frameCount+1;fpsElapsed=fpsElapsed+dt
