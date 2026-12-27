@@ -229,9 +229,12 @@ local function monitorSummary()
   monitorLabel.Visible=#lines>0
  end
 end
-RunService.RenderStepped:Connect(function(dt)
+local fpsConnection=RunService.RenderStepped:Connect(function(dt)
  frameCount=frameCount+1;fpsElapsed=fpsElapsed+dt
  if fpsElapsed>=1 then fpsValue=math.floor(frameCount/fpsElapsed);frameCount=0;fpsElapsed=0 end
+end)
+gui.Destroying:Connect(function()
+ if fpsConnection then fpsConnection:Disconnect() end
 end)
 task.spawn(function()
  while gui.Parent do
@@ -298,7 +301,7 @@ renderPage=function(key)
    function() scale=math.clamp(scale+.1,.65,1.25);applyScale();renderPage("Settings") end)
   addLabel("The menu and pages are clipped and scroll inside the window.")
  elseif key=="Scout" then
-  subtitleLabel.Text="Локальный сканер объектов • только чтение"
+  subtitleLabel.Text="Мир • подсказки • инвентарь • только чтение"
   addLabel("Сканер ищет реплицируемые объекты в Workspace. Он не телепортирует персонажа, не атакует и не вызывает игровые RemoteEvents.")
   local resultFrame=make("Frame",{Size=UDim2.new(1,-5,0,220),BackgroundColor3=palette.panel,BackgroundTransparency=.06},body)
   round(resultFrame,8)
@@ -308,13 +311,19 @@ renderPage=function(key)
   local function runScout()
    local char=player.Character
    local root=char and char:FindFirstChild("HumanoidRootPart")
-   local buckets={Fruits={},Bosses={},Materials={},Sea={}}
+   local buckets={Fruits={},Bosses={},Materials={},Sea={},Interactions={},Inventory={}}
    local scanned=0
    for _,obj in ipairs(workspace:GetDescendants()) do
     scanned=scanned+1
     if scanned>12000 then break end
+    local n=string.lower(obj.Name or "")
+    if obj:IsA("ProximityPrompt") and #buckets.Interactions<12 then
+     local host=obj.Parent
+     local part=host and (host:IsA("BasePart") and host or host:FindFirstChildWhichIsA("BasePart",true))
+     local dist=(root and part) and math.floor((root.Position-part.Position).Magnitude) or nil
+     table.insert(buckets.Interactions,(obj.ActionText~="" and obj.ActionText or obj.Name).." • "..(obj.Enabled and "доступно" or "выключено")..(dist and (" • "..dist.." studs") or ""))
+    end
     if obj:IsA("Model") or obj:IsA("Tool") or obj:IsA("BasePart") then
-     local n=string.lower(obj.Name or "")
      local category
      if string.find(n,"fruit",1,true) or string.find(n,"devil",1,true) then category="Fruits"
      elseif string.find(n,"boss",1,true) or string.find(n,"saber expert",1,true) or string.find(n,"rip_indra",1,true) then category="Bosses"
@@ -327,8 +336,14 @@ renderPage=function(key)
      end
     end
    end
-   local lines={"Проверено объектов: "..math.min(scanned,12000)}
-   for _,category in ipairs({"Fruits","Bosses","Materials","Sea"}) do
+   local backpack=player:FindFirstChildOfClass("Backpack")
+   for _,container in ipairs({backpack,player.Character}) do
+    if container then for _,obj in ipairs(container:GetChildren()) do
+     if obj:IsA("Tool") and #buckets.Inventory<12 then table.insert(buckets.Inventory,obj.Name) end
+    end end
+   end
+   local lines={"Проверено объектов Workspace: "..math.min(scanned,12000)}
+   for _,category in ipairs({"Fruits","Bosses","Materials","Sea","Interactions","Inventory"}) do
     table.insert(lines,"")
     table.insert(lines,category.." ("..#buckets[category]..")")
     if #buckets[category]==0 then table.insert(lines,"  Ничего не найдено среди доступных клиенту объектов.")
@@ -338,6 +353,7 @@ renderPage=function(key)
   end
   local scanButton=button(body,"⟳  СКАНИРОВАТЬ МИР",UDim2.new(),UDim2.new(1,-5,0,34))
   scanButton.MouseButton1Click:Connect(runScout)
+  addLabel("Дополнительно: сканер показывает доступные ProximityPrompt и инструменты в Backpack/Character. Он не нажимает подсказки и не активирует предметы.")
   addLabel("Важно: названия объектов зависят от обновлений игры. Сканер может пропустить объекты, которые не реплицируются клиенту, и не подтверждает наличие предмета для подбора.")
  elseif key=="Quest" then
   subtitleLabel.Text="Smart Progress • сканер доступных данных"
