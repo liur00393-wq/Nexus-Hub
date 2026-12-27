@@ -45,12 +45,12 @@ local palette={}
 local main,header,tabsBar,body,titleLabel,subtitleLabel,launcher
 local currentPage="Главная"
 local pageData={
- Farm={"Авто фарм","Авто квест","Фарм уровня","Фарм мастерства","Сбор сундуков","Авто сбор ресурсов"},
- Combat={"Авто навыки","Помощник прицеливания","Быстрая атака","Уведомления о боссах","Отслеживание комбо"},
- Sea={"Поиск морских событий","Оповещения о событиях","Трекер морских боссов","Трекер островов"},
+ Farm={"Auto Farm Level","Auto Farm Nearest","Auto Quest","Stack Farm","Auto Chest","Auto Material","Auto Berry","Auto Farm Gifts","Auto Farm Candy","Auto Mastery Fruit","Auto Mastery Sword","Auto Mastery Gun"},
+ Combat={"Auto Skills","Auto Attack","Weapon Selector","Boss Selector","Mastery Farm","Air Position Assist","Уведомления о боссах","Отслеживание комбо"},
+ Sea={"Sea Events","Auto Raid","Factory Raid","Pirate Raid","Поиск морских событий","Оповещения о событиях","Трекер морских боссов","Трекер островов"},
  Teleport={"Острова (быстрый доступ)","NPC (быстрый доступ)","Боссы (быстрый доступ)","Сохранённые точки"},
  Stats={"Авто распределение статов","Статы ближнего боя","Статы защиты","Статы меча","Статы оружия","Статы фрукта"},
- Fruits={"Трекер фруктов","Оповещения о фруктах","Список фруктов","Избранные фрукты"},
+ Fruits={"Fruit Finder","Auto Collect Fruit","Трекер фруктов","Оповещения о фруктах","Список фруктов","Избранные фрукты"},
  Player={"Настройка скорости","Настройка прыжка","Бесконечный прыжок","Отображение координат","Информация о персонаже"},
  Misc={"Переподключение (кнопка UI)","Смена сервера (кнопка UI)","Режим экономии FPS","Отображение FPS","Сброс интерфейса"}
 }
@@ -136,15 +136,14 @@ make("UIListLayout",{Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder}
 make("UIPadding",{PaddingBottom=UDim.new(0,5)},body)
 
 launcher=button(gui,"NH",UDim2.new(0,18,.55,-25),UDim2.fromOffset(72,72))
-launcher.TextSize=23
-launcher.Font=Enum.Font.GothamBlack
-launcher.TextColor3=Color3.fromRGB(255,225,129)
-launcher.TextStrokeColor3=Color3.fromRGB(105,43,9)
-launcher.TextStrokeTransparency=.2
-launcher.BackgroundColor3=Color3.fromRGB(119,24,49)
-outline(launcher,Color3.fromRGB(205,145,255))
-make("UIStroke",{Color=Color3.fromRGB(143,52,255),Thickness=5,Transparency=.32},launcher)
-make("UIGradient",{Color=ColorSequence.new(Color3.fromRGB(180,35,61),Color3.fromRGB(76,15,39)),Rotation=90},launcher)
+launcher.Text=""
+launcher.BackgroundColor3=Color3.fromRGB(91,16,43)
+outline(launcher,Color3.fromRGB(255,218,139))
+make("UIStroke",{Color=Color3.fromRGB(151,57,255),Thickness=6,Transparency=.2},launcher)
+make("UIGradient",{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(190,42,73)),ColorSequenceKeypoint.new(.48,Color3.fromRGB(113,20,53)),ColorSequenceKeypoint.new(1,Color3.fromRGB(54,10,37))}),Rotation=125},launcher)
+local badge=make("Frame",{Name="NHBadge",Position=UDim2.fromOffset(5,5),Size=UDim2.new(1,-10,1,-10),BackgroundColor3=Color3.fromRGB(105,18,48),BorderSizePixel=0,ZIndex=launcher.ZIndex+1},launcher)
+round(badge,13);outline(badge,Color3.fromRGB(232,190,103))
+make("TextLabel",{Size=UDim2.new(1,0,1,0),BackgroundTransparency=1,Text="NH",TextColor3=Color3.fromRGB(255,224,142),Font=Enum.Font.GothamBlack,TextSize=25,TextStrokeColor3=Color3.fromRGB(64,20,24),TextStrokeTransparency=.18,ZIndex=badge.ZIndex+1},badge)
 -- Santa cap and white fur trim matching the generated winter badge.
 local hat=make("Frame",{Name="SantaHat",Size=UDim2.fromOffset(30,14),Position=UDim2.new(0,2,0,-8),
  BackgroundColor3=Color3.fromRGB(205,24,47),Rotation=-22,BorderSizePixel=0,ZIndex=launcher.ZIndex+4},launcher)
@@ -467,4 +466,4 @@ applyMenuMode()
 applyTheme()
 applyAlpha()
 renderPage("Home")
-print("[NEXUS HUB] Winter Edition loaded. Matching NH Santa icon, festive red/gold/green trim, purple menu. Gameplay automation remains unimplemented.")
+print("[NEXUS HUB] Winter Edition loaded. Refined burgundy/gold NH badge with Santa cap and purple glow. Added Redz-inspired feature controls; gameplay automation is not implemented.")
