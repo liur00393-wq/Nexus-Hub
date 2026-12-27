@@ -55,14 +55,14 @@ local pageData={
  Misc={"Переподключение (кнопка UI)","Смена сервера (кнопка UI)","Режим экономии FPS","Отображение FPS","Сброс интерфейса"}
 }
 local translations={
- RU={Home="Главная",Farm="Фарм",Combat="Бой",Sea="Море",Teleport="Телепорт",Stats="Статы",Fruits="Фрукты",Player="Игрок",Misc="Разное",Settings="Настройки",Quest="Квесты",
+ RU={Home="Главная",Scout="Сканер",Farm="Фарм",Combat="Бой",Sea="Море",Teleport="Телепорт",Stats="Статы",Fruits="Фрукты",Player="Игрок",Misc="Разное",Settings="Настройки",Quest="Квесты",
   welcome="Зимний выпуск NEXUS HUB",subtitle="Компактное меню • новогоднее оформление",placeholder="Переключатель интерфейса. Игровое действие пока не подключено.",
   lang="Язык",themes="Темы оформления",trans="Прозрачность",size="Размер меню",hint="Скрыть меню — нажми на снежинку."},
- EN={Home="Home",Farm="Farm",Combat="Combat",Sea="Sea",Teleport="Teleport",Stats="Stats",Fruits="Fruits",Player="Player",Misc="Misc",Settings="Settings",Quest="Quests",
+ EN={Home="Home",Scout="Scanner",Farm="Farm",Combat="Combat",Sea="Sea",Teleport="Teleport",Stats="Stats",Fruits="Fruits",Player="Player",Misc="Misc",Settings="Settings",Quest="Quests",
   welcome="NEXUS HUB Winter Edition",subtitle="Compact menu • New Year style",placeholder="UI switch only. Gameplay action is not connected.",
   lang="Language",themes="Themes",trans="Transparency",size="Menu size",hint="Hide the menu — tap the snowflake."}
 }
-local keys={"Home","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","Misc","Quest","Settings"}
+local keys={"Home","Scout","Farm","Combat","Sea","Teleport","Stats","Fruits","Player","Misc","Quest","Settings"}
 local function tr(k) return translations[language][k] or k end
 local function makePalette(n)
  local hue=(0.76+((n-1)*0.013))%1
@@ -297,6 +297,48 @@ renderPage=function(key)
    function() scale=math.clamp(scale-.1,.65,1.25);applyScale();renderPage("Settings") end,
    function() scale=math.clamp(scale+.1,.65,1.25);applyScale();renderPage("Settings") end)
   addLabel("The menu and pages are clipped and scroll inside the window.")
+ elseif key=="Scout" then
+  subtitleLabel.Text="Локальный сканер объектов • только чтение"
+  addLabel("Сканер ищет реплицируемые объекты в Workspace. Он не телепортирует персонажа, не атакует и не вызывает игровые RemoteEvents.")
+  local resultFrame=make("Frame",{Size=UDim2.new(1,-5,0,220),BackgroundColor3=palette.panel,BackgroundTransparency=.06},body)
+  round(resultFrame,8)
+  local resultText=make("TextLabel",{Position=UDim2.fromOffset(8,8),Size=UDim2.new(1,-16,1,-16),BackgroundTransparency=1,
+   Text="Нажми «Сканировать», чтобы проверить доступные клиенту объекты.",TextColor3=Color3.fromRGB(245,239,221),
+   Font=Enum.Font.Gotham,TextSize=11,TextWrapped=true,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top},resultFrame)
+  local function runScout()
+   local char=player.Character
+   local root=char and char:FindFirstChild("HumanoidRootPart")
+   local buckets={Fruits={},Bosses={},Materials={},Sea={}}
+   local scanned=0
+   for _,obj in ipairs(workspace:GetDescendants()) do
+    scanned=scanned+1
+    if scanned>12000 then break end
+    if obj:IsA("Model") or obj:IsA("Tool") or obj:IsA("BasePart") then
+     local n=string.lower(obj.Name or "")
+     local category
+     if string.find(n,"fruit",1,true) or string.find(n,"devil",1,true) then category="Fruits"
+     elseif string.find(n,"boss",1,true) or string.find(n,"saber expert",1,true) or string.find(n,"rip_indra",1,true) then category="Bosses"
+     elseif string.find(n,"ore",1,true) or string.find(n,"scale",1,true) or string.find(n,"fang",1,true) or string.find(n,"leather",1,true) or string.find(n,"scrap",1,true) then category="Materials"
+     elseif string.find(n,"leviathan",1,true) or string.find(n,"sea beast",1,true) or string.find(n,"seabeast",1,true) then category="Sea" end
+     if category and #buckets[category]<12 then
+      local part=obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart",true)
+      local dist=(root and part) and math.floor((root.Position-part.Position).Magnitude) or nil
+      table.insert(buckets[category],obj.Name..(dist and (" • "..dist.." studs") or " • расстояние неизвестно"))
+     end
+    end
+   end
+   local lines={"Проверено объектов: "..math.min(scanned,12000)}
+   for _,category in ipairs({"Fruits","Bosses","Materials","Sea"}) do
+    table.insert(lines,"")
+    table.insert(lines,category.." ("..#buckets[category]..")")
+    if #buckets[category]==0 then table.insert(lines,"  Ничего не найдено среди доступных клиенту объектов.")
+    else for _,item in ipairs(buckets[category]) do table.insert(lines,"  • "..item) end end
+   end
+   resultText.Text=table.concat(lines,"\n")
+  end
+  local scanButton=button(body,"⟳  СКАНИРОВАТЬ МИР",UDim2.new(),UDim2.new(1,-5,0,34))
+  scanButton.MouseButton1Click:Connect(runScout)
+  addLabel("Важно: названия объектов зависят от обновлений игры. Сканер может пропустить объекты, которые не реплицируются клиенту, и не подтверждает наличие предмета для подбора.")
  elseif key=="Quest" then
   subtitleLabel.Text="Smart Progress • сканер доступных данных"
   addLabel("SMART MODE анализирует требования выбранной цели и показывает следующий недостающий шаг. Он не выполняет фарм автоматически.")
@@ -391,7 +433,7 @@ renderPage=function(key)
   addLabel("NEXUS HUB  |  Smart Mode: ON 🔒")
   addLabel("Управление: кнопка закрытия сворачивает меню; плавающая NH-кнопка открывает его. На ПК также работает RightControl.")
   addLabel("Выбери нужный раздел — все доступные элементы теперь отображаются внутри своих вкладок.")
-  local shortcuts={{"⚔  Фарм","Farm"},{"📜  Квесты","Quest"},{"✦  Бой","Combat"},{"🌊  Море","Sea"},{"🍈  Фрукты","Fruits"},{"⌖  Телепорт","Teleport"},{"📊  Статы","Stats"},{"⚙  Настройки","Settings"}}
+  local shortcuts={{"⌕  Сканер","Scout"},{"⚔  Фарм","Farm"},{"📜  Квесты","Quest"},{"✦  Бой","Combat"},{"🌊  Море","Sea"},{"🍈  Фрукты","Fruits"},{"⌖  Телепорт","Teleport"},{"📊  Статы","Stats"},{"⚙  Настройки","Settings"}}
   for _,entry in ipairs(shortcuts) do
    local b=button(body,entry[1],UDim2.new(),UDim2.new(1,-5,0,36))
    b.TextSize=12
@@ -422,7 +464,7 @@ renderPage=function(key)
  end
 end
 
-local tabNames={Home="❄  Главная",Farm="⚔  Фарм",Combat="✦  Бой",Sea="♜  Море",Teleport="⌖  Телепорт",Stats="▥  Статы",Fruits="◆  Фрукты",Player="♙  Игрок",Misc="⚡  Разное",Quest="🎁  Квесты",Settings="⚙  Настройки"}
+local tabNames={Home="❄  Главная",Scout="⌕  Сканер",Farm="⚔  Фарм",Combat="✦  Бой",Sea="♜  Море",Teleport="⌖  Телепорт",Stats="▥  Статы",Fruits="◆  Фрукты",Player="♙  Игрок",Misc="⚡  Разное",Quest="🎁  Квесты",Settings="⚙  Настройки"}
 for i,key in ipairs(keys) do
  local b=button(tabsBar,tabNames[key] or tr(key),UDim2.fromOffset(0,0),UDim2.new(1,0,0,31))
  b.LayoutOrder=i;b.TextSize=10;b.BackgroundColor3=Color3.fromRGB(39,18,69);tabButtons[key]=b
